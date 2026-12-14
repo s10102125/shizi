@@ -1,7 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.keys.shizi.compact" android:versionCode="26" android:versionName="0.9.13">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="tw.keys.shizi.compact" android:versionCode="27" android:versionName="0.9.14">
 <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
 <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
-<application android:icon="@drawable/mark" android:label="拾字 0.9.13" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+<application android:icon="@drawable/mark" android:label="拾字 0.9.14" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name="tw.keys.PickKeyboard" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:exported="false" android:taskAffinity="tw.keys.shizi.picker"/>
 <service android:name="tw.keys.KeyboardTile" android:icon="@drawable/keyboard" android:label="切換鍵盤" android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
 <activity android:name="tw.keys.Home" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>

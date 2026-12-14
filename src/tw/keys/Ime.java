@@ -68,15 +68,12 @@ public class Ime extends InputMethodService {
   InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE);
  }
  void locateLookup(){
-  if(lookup==null||layer==null||layer.getWidth()==0)return;
-  int[] loc=new int[2];layer.getLocationOnScreen(loc);
-  int W=layer.getWidth(),H=layer.getHeight(),gap=dp(10);
-  int w=Math.min(dp(368),W-2*gap),h=Math.min(dp(244),H-2*gap);
-  int x=point==null?(W-w)/2:Math.round(point[0])-loc[0];
-  int y=point==null?(H-h)/2:Math.round(point[1])-loc[1]+gap+dp(26);
-  if(y+h+gap>H)y=y-h-dp(82);
+  if(lookup==null||layer==null||layer.getWidth()<1||layer.getHeight()<1)return;
+  int[] p=caret();
+  PopupBounds box=new PopupBounds(layer.getWidth(),layer.getHeight(),dp(10),dp(368),dp(244),p[0],p[1],p[2]);
+  int w=box.w,h=box.h;
   android.widget.FrameLayout.LayoutParams lp=(android.widget.FrameLayout.LayoutParams)lookup.getLayoutParams();
-  lp.width=w;lp.height=h;lp.leftMargin=Math.max(gap,Math.min(x,W-w-gap));lp.topMargin=Math.max(gap,Math.min(y,H-h-gap));
+  lp.width=w;lp.height=h;lp.leftMargin=box.x;lp.topMargin=box.y;
   if(lookup.getWidth()!=w||lookup.getHeight()!=h||lookup.getLeft()!=lp.leftMargin||lookup.getTop()!=lp.topMargin)lookup.setLayoutParams(lp);
  }
  void query(){
@@ -98,6 +95,7 @@ public class Ime extends InputMethodService {
  Engine.Alternates alternatives;
  List<String> shelfValues=Collections.emptyList();
  void closeMenu(){
+  if(layer!=null)layer.removeCallbacks(resizeMenu);
   frost.clear();
   if(panel!=null&&panel.getParent() instanceof ViewGroup)((ViewGroup)panel.getParent()).removeView(panel);
   panel=null;menu=null;alternatives=null;shelfValues=Collections.emptyList();
@@ -106,30 +104,59 @@ public class Ime extends InputMethodService {
   if(menu==null)return;
   setCandidatesViewShown(true);
   if(layer==null||bar==null)return;
-  hideCard();bar.setVisibility(View.INVISIBLE);
-  if(panel!=null)layer.removeView(panel);
-  panel=new DeskPanel(this,bar,menu);
-  panel.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(panel==v)locateMenu();});
-  int w=Math.min(menu.mode==DeskMenu.Mode.PICK?panel.listWidth:dp(menu.mode==DeskMenu.Mode.SHELF?390:342),Math.max(dp(160),getResources().getDisplayMetrics().widthPixels-dp(16)));
-  layer.addView(panel,new android.widget.FrameLayout.LayoutParams(w,-2,Gravity.TOP|Gravity.LEFT));
-  layer.post(this::place);
+  drawMenu();
   InputConnection ic=getCurrentInputConnection();
   if(ic!=null)ic.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE);
  }
- void locateMenu(){
-  if(panel==null||layer==null||layer.getWidth()==0||panel.getHeight()==0)return;
+ void drawMenu(){
+  hideCard();bar.setVisibility(View.INVISIBLE);
+  if(panel!=null)layer.removeView(panel);
+  lastHeight=-1;menu.capacity=menuCapacity();
+  panel=new DeskPanel(this,bar,menu);
+  panel.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{if(panel==v)locateMenu();});
+  int w=menuWidth();
+  layer.addView(panel,new android.widget.FrameLayout.LayoutParams(w,-2,Gravity.TOP|Gravity.LEFT));
+  layer.post(this::place);
+ }
+ int[] caret(){
   int[] loc=new int[2];layer.getLocationOnScreen(loc);
-  int gap=dp(8), W=layer.getWidth(), H=layer.getHeight();
-  int w=Math.min(panel.getWidth(),W-2*gap), h=panel.getHeight();
-  int x=point==null?(W-w)/2:Math.round(point[0])-loc[0];
-  int y=H-h-gap;
-  if(point!=null){
-   y=Math.round(point[1])-loc[1]+gap;
-   if(y+h+gap>H)y=Math.round(Float.isFinite(point[3])?point[3]:point[1])-loc[1]-h-gap;
+  if(point==null)return new int[]{-1,-1,-1};
+  int x=Math.round(point[0])-loc[0],b=Math.round(point[1])-loc[1];
+  if(x<0||x>layer.getWidth()||b<0||b>layer.getHeight())return new int[]{-1,-1,-1};
+  int t=Float.isFinite(point[3])?Math.round(point[3])-loc[1]:b-dp(26);
+  return new int[]{x,Math.max(0,Math.min(t,b)),b};
+ }
+ int menuWidth(){
+  int width=layer.getWidth();
+  int want=menu.mode==DeskMenu.Mode.PICK?panel.listWidth:dp(menu.mode==DeskMenu.Mode.SHELF?390:342);
+  return width<=0?want:Math.min(want,Math.max(1,width-2*dp(8)));
+ }
+ int lastHeight=-1,lastCount;
+ DeskMenu.Mode lastMode;
+ int menuCapacity(){
+  int h=layer.getHeight();if(h<=0)return DeskMenu.PAGE;
+  int[] pos=caret();
+  int room=PopupBounds.room(h,pos[1],pos[2],dp(8),dp(132));
+  if(lastHeight!=room||lastMode!=menu.mode){
+   lastHeight=room;lastMode=menu.mode;lastCount=DeskPanel.capacity(this,menu,room);
   }
-  panel.setTranslationX(Math.max(gap,Math.min(x,W-w-gap)));
-  panel.setTranslationY(Math.max(gap,Math.min(y,H-h-gap)));
-  frost.show(this,layer,panel,bar,menu,w,h);
+  return lastCount;
+ }
+ final Runnable resizeMenu=()->{
+  if(menu!=null&&panel!=null&&this.layer!=null&&this.layer.isAttachedToWindow()&&
+     (menu.capacity!=menuCapacity()||panel.getLayoutParams().width!=menuWidth())){
+   frost.clear();drawMenu();
+  }
+ };
+ void locateMenu(){
+  if(panel==null||menu==null||layer==null||layer.getWidth()<1||layer.getHeight()<1||panel.getHeight()<1)return;
+  if(menu.capacity!=menuCapacity()||panel.getLayoutParams().width!=menuWidth()){
+   layer.removeCallbacks(resizeMenu);layer.post(resizeMenu);return;
+  }
+  int[] p=caret();
+  PopupBounds bounds=new PopupBounds(layer.getWidth(),layer.getHeight(),dp(8),panel.getWidth(),panel.getHeight(),p[0],p[1],p[2]);
+  panel.setTranslationX(bounds.x);panel.setTranslationY(bounds.y);
+  frost.show(this,layer,panel,bar,menu,bounds.w,bounds.h);
  }
  void openShelf(){
   TreeMap<String,Object> ordered=new TreeMap<>();
@@ -185,7 +212,7 @@ public class Ime extends InputMethodService {
  }
  public void onWindowHidden(){closeMenu();removeLookup();stopTracking();hideCard();super.onWindowHidden();}
  public void onConfigurationChanged(android.content.res.Configuration config){
-  closeMenu();removeLookup();hideCard();layer=null;card=null;point=null;
+  closeMenu();removeLookup();stopTracking();hideCard();shift=false;used.clear();lastHeight=-1;
   super.onConfigurationChanged(config);
  }
  int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -208,7 +235,7 @@ public class Ime extends InputMethodService {
  public void onUpdateCursorAnchorInfo(CursorAnchorInfo info){
   super.onUpdateCursorAnchorInfo(info);
   point=null;
-  if(!floating||skip||info==null||(info.getInsertionMarkerFlags()&CursorAnchorInfo.FLAG_HAS_INVISIBLE_REGION)!=0){hideCard();return;}
+  if(!floating||skip||info==null||(info.getInsertionMarkerFlags()&CursorAnchorInfo.FLAG_HAS_INVISIBLE_REGION)!=0){hideCard();if(menu!=null||lookup!=null)place();return;}
   float[] p={info.getInsertionMarkerHorizontal(),info.getInsertionMarkerBottom(),info.getInsertionMarkerHorizontal(),info.getInsertionMarkerTop()};
   info.getMatrix().mapPoints(p);
   if(Float.isFinite(p[0])&&Float.isFinite(p[1])&&p[0]>=0&&p[1]>0)point=p;

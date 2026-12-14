@@ -15,6 +15,7 @@ final class DeskMenu {
  final Mode mode;
  List<String> values;
  int index,group;
+ int capacity=PAGE;
  DeskMenu(Mode mode,List<String> values,int index){
   this.mode=mode;
   this.values=new ArrayList<>(values);
@@ -22,15 +23,15 @@ final class DeskMenu {
  }
  static DeskMenu symbols(){return new DeskMenu(Mode.SYMBOL,Arrays.asList(SYMBOLS[0]),0);}
  int stride(){return mode==Mode.PICK||mode==Mode.SHELF?1:COLS;}
- int base(){return index/PAGE*PAGE;}
- int pages(){return Math.max(1,(values.size()+PAGE-1)/PAGE);}
- int page(){return index/PAGE+1;}
- int number(int digit){int next=base()+digit-1;return digit>=1&&digit<=PAGE&&next<values.size()?next:-1;}
+ int base(){return index/capacity*capacity;}
+ int pages(){return Math.max(1,(values.size()+capacity-1)/capacity);}
+ int page(){return index/capacity+1;}
+ int number(int digit){int next=base()+digit-1;return digit>=1&&digit<=capacity&&next<values.size()?next:-1;}
  void next(int delta){if(!values.isEmpty())index=Math.floorMod(index+delta,values.size());}
  void flip(int delta){
   if(values.isEmpty())return;
   int p=Math.floorMod(page()-1+delta,pages());
-  index=Math.min(p*PAGE+index%PAGE,values.size()-1);
+  index=Math.min(p*capacity+index%capacity,values.size()-1);
  }
  void category(int delta){
   group=Math.floorMod(group+delta,GROUPS.length);

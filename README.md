@@ -8,10 +8,16 @@
 
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
-| Android 9 以上 | 0.9.13 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.13.apk) |
-| 開發用 | 0.9.13 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.13-source.zip) |
+| Android 9 以上 | 0.9.14 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.14.apk) |
+| 開發用 | 0.9.14 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.14-source.zip) |
 
 > **需要實體鍵盤。** 拾字不提供螢幕鍵盤，請保留原本的輸入法，方便拔掉鍵盤後繼續打字。
+
+## 0.9.14 更新
+
+- 視窗較小時，直式選字框和快捷文字本會減少每頁項目，數字鍵以當頁編號為準。
+- 斷線期間切換輸入欄位不再重算等待時間，1.2 秒內接回鍵盤會取消切換。
+- [版本狀態](./updates/0.9.14.md) · [測試說明與三星平板驗證清單](./src/README.md)
 
 ## 0.9.13 更新
 
@@ -69,11 +75,11 @@
 
 [Java 原始碼](./src/tw/keys) · [建置、測試與資料授權](./src/README.md)
 
-完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.13-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
+完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.14-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
 
 <details>
 <summary>APK SHA-256</summary>
 
-`4eb92d69f6cbe36a579352b56979d49cae99db9e1dcb773254c4858a4ce9f8f0`
+`9ff74c01d651658a7e9062536f8201ddadf676ff8c64945d5bf755d124ed70cd`
 
 </details>

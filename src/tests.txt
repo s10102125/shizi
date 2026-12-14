@@ -131,5 +131,6 @@ Readings 135187 incomplete 0
 space ambiguous aul
 English space conflicts 1 / 117249
 70 appearance parameter checks passed
-11 route checks passed
+29 route checks passed
+10169 layout and pagination assertions passed
 31 backup and key binding checks passed

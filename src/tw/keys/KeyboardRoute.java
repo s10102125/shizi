@@ -10,13 +10,14 @@ final class KeyboardRoute implements InputManager.InputDeviceListener {
  final Handler main;
  final SharedPreferences prefs;
  final Runnable delayed=this::check;
- boolean connected;
+ final RouteState state;
+ boolean stopped;
  KeyboardRoute(Ime service){
   ime=service;main=new Handler(ime.getMainLooper());
   prefs=ime.getSharedPreferences("settings",0);
   devices=ime.getSystemService(InputManager.class);
   devices.registerInputDeviceListener(this,main);
-  connected=hasKeys();
+  state=new RouteState(hasKeys());
  }
  boolean hasKeys(){
   for(int id:devices.getInputDeviceIds()){
@@ -25,20 +26,17 @@ final class KeyboardRoute implements InputManager.InputDeviceListener {
   }
   return false;
  }
- static boolean returnNow(boolean before,boolean after,boolean enabled){return before&&!after&&enabled;}
- static boolean samsung(String pkg){
-  return "com.samsung.android.honeyboard".equals(pkg)||"com.sec.android.inputmethod".equals(pkg);
- }
  void check(){
+  if(stopped)return;
   boolean now=hasKeys();
-  boolean send=returnNow(connected,now,prefs.getBoolean("returnSamsung",true));
-  connected=now;
+  boolean send=state.expire(now,prefs.getBoolean("returnSamsung",true));
+
   if(!send)return;
   InputMethodManager imm=ime.getSystemService(InputMethodManager.class);
   String active=android.provider.Settings.Secure.getString(ime.getContentResolver(),"default_input_method");
   if(active==null||!active.startsWith(ime.getPackageName()+"/"))return;
   for(InputMethodInfo info:imm.getEnabledInputMethodList()){
-   if(samsung(info.getPackageName())){
+   if(RouteState.samsung(info.getPackageName())){
     try{
      if(ime.e!=null)ime.finish();
      ime.switchInputMethod(info.getId());return;
@@ -48,12 +46,13 @@ final class KeyboardRoute implements InputManager.InputDeviceListener {
   android.widget.Toast.makeText(ime,"請從「切換鍵盤」選擇已啟用的三星鍵盤",0).show();
  }
  void update(){
-  main.removeCallbacks(delayed);
-  if(hasKeys())connected=true;
-  else if(connected)main.postDelayed(delayed,1200);
+  if(stopped)return;
+  boolean now=hasKeys();
+  if(now)main.removeCallbacks(delayed);
+  if(state.schedule(now))main.postDelayed(delayed,RouteState.WAIT);
  }
  public void onInputDeviceAdded(int id){update();}
  public void onInputDeviceRemoved(int id){update();}
  public void onInputDeviceChanged(int id){update();}
- void stop(){devices.unregisterInputDeviceListener(this);main.removeCallbacks(delayed);}
+ void stop(){stopped=true;devices.unregisterInputDeviceListener(this);main.removeCallbacks(delayed);}
 }

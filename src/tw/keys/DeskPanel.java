@@ -10,6 +10,17 @@ import android.widget.*;
 final class DeskPanel extends LinearLayout {
  final int ink,muted,accent,selected,soft;
  int listWidth;
+ static int capacity(Context ctx,DeskMenu menu,int room){
+  float d=ctx.getResources().getDisplayMetrics().density;
+  if(menu.mode==DeskMenu.Mode.SHELF)return PopupBounds.rows(room,Math.round(70*d),Math.round(24*d)+2*Math.round(2*d));
+  if(menu.mode!=DeskMenu.Mode.PICK)return DeskMenu.PAGE;
+  TextView word=new TextView(ctx);word.setTextSize(Finish.read(ctx).font);
+  word.setTypeface(Typeface.DEFAULT_BOLD);word.setIncludeFontPadding(false);
+  TextView footer=new TextView(ctx);footer.setTextSize(10);
+  int row=Math.max(Math.round(24*d),word.getLineHeight()+Math.round(3*d));
+  int fixed=Math.round(7*d)+Math.round(6*d)+Math.max(Math.round(20*d),footer.getLineHeight()+Math.round(2*d));
+  return PopupBounds.rows(room,fixed,row);
+ }
  void buildList(Context ctx,DeskMenu menu){
   Finish f=Finish.read(ctx);
   setPadding(dp(6),dp(7),dp(6),dp(6));
@@ -17,7 +28,7 @@ final class DeskPanel extends LinearLayout {
   TextView foot=label(menu.page()+" / "+menu.pages(),10,f.small);
   foot.setGravity(Gravity.CENTER);
   listWidth=Math.max(dp(f.width),dp(23)+(int)foot.getPaint().measureText(foot.getText().toString()));
-  int end=Math.min(menu.values.size(),menu.base()+DeskMenu.PAGE);
+  int end=Math.min(menu.values.size(),menu.base()+menu.capacity);
   for(int i=menu.base();i<end;i++){
    boolean active=menu.index==i;
    LinearLayout row=new LinearLayout(ctx);
@@ -59,7 +70,7 @@ final class DeskPanel extends LinearLayout {
    addView(empty,new LayoutParams(-1,dp(39)));
   } else {
    int cols=menu.mode==DeskMenu.Mode.SHELF?1:DeskMenu.COLS;
-   int last=Math.min(menu.values.size(),menu.base()+DeskMenu.PAGE);
+   int last=Math.min(menu.values.size(),menu.base()+menu.capacity);
    for(int k=menu.base();k<last;k+=cols){
     LinearLayout row=new LinearLayout(ctx);
     for(int c=0;c<cols;c++){
