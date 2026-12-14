@@ -11,5 +11,5 @@ fi
 "$BT/d8" --min-api 28 --lib "$ANDROID_JAR" --output out out/classes/tw/keys/*.class
 (cd out && "$BT/aapt" add base.apk classes.dex)
 "$BT/zipalign" -f 4 out/base.apk out/aligned.apk
-"$BT/apksigner" sign --ks "$KS" --ks-pass env:KSPASS --out Shizi-0.9.14.apk out/aligned.apk
-"$BT/apksigner" verify --verbose Shizi-0.9.14.apk
+"$BT/apksigner" sign --ks "$KS" --ks-pass env:KSPASS --out Shizi-1.0.0-rc.1.apk out/aligned.apk
+"$BT/apksigner" verify --verbose Shizi-1.0.0-rc.1.apk

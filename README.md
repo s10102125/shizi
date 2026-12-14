@@ -7,7 +7,7 @@
 接上鍵盤，用你熟悉的注音鍵位打字。中英混打、方向鍵選字、選取單字連按兩次 Ctrl 查意思，全部離線完成。
 
 [![Android](https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white)](#下載)
-[![Version](https://img.shields.io/badge/版本-0.9.14_測試版-blue)](#下載)
+[![Version](https://img.shields.io/badge/版本-1.0.0--rc.1_候選版-blue)](#下載)
 [![Privacy](https://img.shields.io/badge/網路權限-不申請-success)](#隱私)
 [![Java](https://img.shields.io/badge/Java-原生開發-orange?logo=openjdk&logoColor=white)](#開發與建置)
 
@@ -46,6 +46,8 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
+| Android 9 以上 | 1.0.0-rc.1 候選版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.1.apk) |
+| 開發用 | 1.0.0-rc.1 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.1-source.zip) |
 | Android 9 以上 | 0.9.14 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.14.apk) |
 | 開發用 | 0.9.14 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.14-source.zip) |
 
@@ -56,7 +58,9 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 <details>
 <summary>APK SHA-256</summary>
 
-`9ff74c01d651658a7e9062536f8201ddadf676ff8c64945d5bf755d124ed70cd`
+1.0.0-rc.1 `2be0f6c450f5f52757fc61a0611ec1ea3ba917a2562f89b99333b67b5eb4484a`
+
+0.9.14 `9ff74c01d651658a7e9062536f8201ddadf676ff8c64945d5bf755d124ed70cd`
 
 </details>
 
@@ -153,6 +157,14 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 
 ## 版本更新摘要
 
+### 1.0.0-rc.1 候選版
+
+輸入 `Python3.12su3cl3` 後按 Enter，可以直接得到「Python3.12你好」。連打長句時，拾字會優先等音節完整再分段送出。
+
+桌面 Java 測試中，引擎記憶體用量從 27.88 降至 9.62 MiB，解析與建議的 P95 耗時從 25.3 增至 53.0 微秒。三星平板與 DeX 尚待實測。
+
+[版本說明](./updates/1.0.0-rc.1.md) · [完整測試紀錄](./src/tests.txt)
+
 ### 0.9.14
 
 - 視窗較小時，直式選字框和快捷文字本會減少每頁項目，數字鍵以當頁編號為準
@@ -187,7 +199,7 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 - 原始碼：[src/tw/keys](./src/tw/keys)
 - 建置、測試與資料授權詳見 [src/README.md](./src/README.md)
 - 建置環境：Linux、JDK 17+、Android SDK Build Tools 35，執行 `bash build.sh`（需自備簽署金鑰）
-- 完整詞庫收錄在原始碼 ZIP；建置前請解壓縮該檔，或執行 `unzip -n Shizi-0.9.14-source.zip 'src/assets/*'` 補齊資料
+- 完整詞庫收錄在原始碼 ZIP；建置前請解壓縮該檔，或執行 `unzip -n Shizi-1.0.0-rc.1-source.zip 'src/assets/*'` 補齊資料
 
 ### 資料來源
 

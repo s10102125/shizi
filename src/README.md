@@ -1,15 +1,15 @@
-# 拾字 0.9.14｜Android 實體鍵盤版
+# 拾字 1.0.0-rc.1｜Android 實體鍵盤版
 
 在三星平板等 Android 9 以上裝置搭配實體鍵盤使用。這是獨立開發的繁體中文輸入法，並非華碩官方產品。不要求網路權限，詞庫與快捷文字留在本機。
 
 ## 立即試用
 
-1. 安裝「拾字 0.9.14」，打開後點「啟用拾字」。在系統輸入法列表啟用「拾字 0.9.14」。
-2. 回到設定頁點「切換輸入法」，選「拾字 0.9.14」，接上實體鍵盤，在試打區打 `su3cl3`。
+1. 安裝「拾字 1.0.0-rc.1」，打開後點「啟用拾字」。在系統輸入法列表啟用「拾字 1.0.0-rc.1」。
+2. 回到設定頁點「切換輸入法」，選「拾字 1.0.0-rc.1」，接上實體鍵盤，在試打區打 `su3cl3`。
 3. 按 ↓ 可開直式選字浮窗，每頁最多 9 字，↑↓ 逐項移動，PgUp 或 PgDn 翻頁，按數字或 Enter 選擇；按 ↑ 可切換候選字、原始按鍵或注音；游標在尾端而且有建議時，→ 或 Tab 接受補全。
 4. 按 Esc 下方的重音鍵開啟符號選單，Tab 或 Page Up／Page Down 換分類。符號選單裡按空白鍵，會開啟快捷文字本；原本的 `//代碼`＋Tab 仍可用。中英混合模式可用 Ctrl＋逗號／句點等輸入全形標點。
 
-可直接更新同簽章的 0.9.3 至 0.9.13，與 0.9.2 並存。選字浮窗預設最小寬度為 100dp，依當頁最長詞自動延伸。深淺色採半透明漸層與高光邊框，Android 12 以上且開啟跨視窗模糊時，直式選字浮窗會嘗試使用系統背景模糊。玻璃折射由邊緣漸層模擬。
+可直接更新同簽章的 0.9.3 至 0.9.14，與 0.9.2 並存。選字浮窗預設最小寬度為 100dp，依當頁最長詞自動延伸。深淺色採半透明漸層與高光邊框，Android 12 以上且開啟跨視窗模糊時，直式選字浮窗會嘗試使用系統背景模糊。玻璃折射由邊緣漸層模擬。
 
 ## 直式選字
 
@@ -19,7 +19,7 @@
 在 src 上層執行：
 ```sh
 python3 src/probe.py
-javac -encoding UTF-8 -d classes src/tw/keys/DeskMenu.java src/tw/keys/Engine.java src/DeskTest.java src/Chaos.java Probe.java
+javac -encoding UTF-8 -d classes src/tw/keys/DeskMenu.java src/tw/keys/Engine.java src/tw/keys/Lexicon.java src/DeskTest.java src/Chaos.java Probe.java
 java -cp classes tw.keys.DeskTest
 java -cp classes tw.keys.Probe
 java -cp classes tw.keys.Chaos
@@ -35,9 +35,9 @@ java -cp classes tw.keys.Chaos
 - 詞頻動態規劃、相鄰字統計與有限代名詞規則。預測顯示在候選區。未實測三星平板、DeX、多視窗。游標位置由編輯器提供，浮窗異常可關閉並重進輸入框使用底部候選列。
 - 簽署金鑰不隨附，自行重簽無法直接覆蓋。掃描測量解析完整性和空格歧義，無法推論自然語句準確率。於 src 上層執行 javac -encoding UTF-8 -cp classes -d classes src/Sweep.java && java -cp classes tw.keys.Sweep，先完成下方引擎編譯。
 ## 建置
-Linux JDK 17+ 與 Android SDK Build Tools 35。設定絕對路徑環境變數 BT (build-tools/35.0.0)、ANDROID_JAR (platforms/android-35/android.jar)、KS (自行建立的單一金鑰 keystore)、KSPASS (密碼)，執行 bash build.sh。可選設 ECJ 指向 ecj-3.38.0.jar。從本資料夾上層執行 javac -encoding UTF-8 -d classes src/tw/keys/Engine.java src/Test.java && java -cp classes tw.keys.Test。
+Linux JDK 17+ 與 Android SDK Build Tools 35。設定絕對路徑環境變數 BT (build-tools/35.0.0)、ANDROID_JAR (platforms/android-35/android.jar)、KS (自行建立的單一金鑰 keystore)、KSPASS (密碼)，執行 bash build.sh。可選設 ECJ 指向 ecj-3.38.0.jar。從本資料夾上層執行 javac -encoding UTF-8 -d classes src/tw/keys/Engine.java src/tw/keys/Lexicon.java src/Test.java && java -cp classes tw.keys.Test。
 詞庫已附。來源 https://github.com/openvanilla/McBopomofo/tree/master/Source/Data 的 BPMFBase.txt、BPMFMappings.txt、phrase.occ，授權見 assets/LICENSE.txt。從上層以 python3 src/builddict.py 讀取同目錄三個原始文字檔重建。
-模擬按鍵測試（不含 Android 框架）在 src 上層執行 python3 src/probe.py，再執行 javac -encoding UTF-8 -d classes src/tw/keys/Engine.java Probe.java 與 java -cp classes tw.keys.Probe。
+模擬按鍵測試（不含 Android 框架）在 src 上層執行 python3 src/probe.py，再執行 javac -encoding UTF-8 -d classes src/tw/keys/Engine.java src/tw/keys/Lexicon.java Probe.java 與 java -cp classes tw.keys.Probe。
 重建中文詞庫後，還須取得 https://github.com/cmusphinx/cmudict 的 cmudict.dict 放在 src 上層並從該處執行 python3 src/enrich.py 一次。授權見 assets/CMU-LICENSE.txt。
 
 ## 0.7.2 候選框定位
@@ -110,3 +110,22 @@ java -cp classes tw.keys.RouteTest
 - 一般模式、分割畫面、DeX 視窗中試打 g4，按 ↓。檢查上、下、右邊界，切換 16 與 22 sp，確認 PgDn 後能按頁面編號選字。
 - 連接兩把實體鍵盤並拔掉其中一把，確認維持拾字。拔掉最後一把時切換文字欄位，確認等待後嘗試切回已啟用的三星鍵盤。
 - 短暫斷線後立即重連、關閉自動切換，以及在輸入中旋轉平板，確認選字與查字視窗不會殘留。
+
+## 1.0.0-rc.1 測試
+
+OpenJDK 21，Serial GC，固定 128 MiB 堆積。每版啟動三次，表內為中位數。量測引擎載入前後 GC 後的堆積差，不含 Android 介面或整個程序。每輪取 5,550 次解析與建議的第 95 百分位數。
+
+| 版本 | 引擎堆積差 | 載入 | 解析與建議 P95 |
+| --- | ---: | ---: | ---: |
+| 0.9.14 | 27.88 MiB | 258.5 ms | 25.3 µs |
+| 1.0.0-rc.1 | 9.62 MiB | 156.3 ms | 53.0 µs |
+
+新版減少約 65.5% 的常駐堆積，但 P95 增加。三次結果有波動，不能據此推估平板打字延遲。逐筆比對 135,187 組讀音的顯示文字及候選順序，兩版摘要相同。英文 aul 空格仍有歧義。三星實機與 DeX 待驗證。
+
+在 src 上層執行，若要與舊版比較，請將兩個測試檔放入舊版並省略 Lexicon.java。
+
+```sh
+javac -encoding UTF-8 -d classes src/tw/keys/Engine.java src/tw/keys/Lexicon.java src/Bench.java src/LexCheck.java
+java -Xmx210m -cp classes tw.keys.LexCheck
+java -Xms128m -Xmx128m -XX:+UseSerialGC -cp classes tw.keys.Bench
+```

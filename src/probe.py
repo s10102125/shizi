@@ -3,7 +3,7 @@ open('Probe.java','w').write('''package tw.keys;
 import java.util.*;
 public class Probe {
  Engine e; DeskMenu menu; Engine.Alternates alternatives; List<String> shelfValues=new ArrayList<>(); String done="";
- @SuppressWarnings("serial") class Prefs extends HashMap<String,String>{Map<String,String> getAll(){return this;}} Prefs prefs=new Prefs();
+ @SuppressWarnings("serial") class Prefs extends HashMap<String,String>{Map<String,String> getAll(){return this;}} Prefs prefs=new Prefs(); Prefs favorites=prefs;
  class KeyEvent {
   static final int KEYCODE_DPAD_UP=19,KEYCODE_DPAD_DOWN=20,KEYCODE_DPAD_LEFT=21,KEYCODE_DPAD_RIGHT=22;
   static final int KEYCODE_ESCAPE=111,KEYCODE_BACK=4,KEYCODE_GRAVE=68,KEYCODE_SPACE=62;
@@ -79,6 +79,10 @@ public class Probe {
  test("t/6g4↵","城市");test("gp 2j4⇥","深度學習");test("vul4m06→","校園大使");
  test("fu6ai41l4⇥","期末報告");test("y xul4w04⇥","資料探勘");test("g6wu3ru04⇥","實體鍵盤");
  test("t/6g4gk4⇥","程式設計");test("su3lc3←→⇥","你好");
+ prefs.clear();
+ test("Python3su3cl3↵","Python3你好");test("Java17su3↵","Java17你");
+ test("Python3.12su3↵","Python3.12你");test("su3Java17cl3↵","你Java17好");
+ test("su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3↵","你好你好你好你好你好你好你好你好你好你好你好你好你好");
  System.out.println(count+" cases "+bad+" failed");
  if(bad>0)throw new AssertionError();
  }

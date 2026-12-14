@@ -335,7 +335,17 @@ public class Ime extends InputMethodService {
    }
   }
  }
- void parse(String s){closeMenu();e.parse(s,prefs.getAll());paint();}
+ final Map<String,String> favorites=new AbstractMap<String,String>(){
+  public boolean containsKey(Object k){return prefs.contains((String)k);}
+  public String get(Object k){return prefs.getString((String)k,null);}
+  public Set<Map.Entry<String,String>> entrySet(){
+   Map<String,String> copy=new HashMap<>();
+   for(Map.Entry<String,?> item:prefs.getAll().entrySet())
+    if(item.getValue() instanceof String)copy.put(item.getKey(),(String)item.getValue());
+   return copy.entrySet();
+  }
+ };
+ void parse(String s){closeMenu();e.parse(s,favorites);paint();}
  void finish(){
   InputConnection connection=getCurrentInputConnection();
   if(e!=null&&(!e.raw.isEmpty()||!e.right.isEmpty())&&connection!=null)connection.finishComposingText();
@@ -405,7 +415,7 @@ public class Ime extends InputMethodService {
     getCurrentInputConnection().commitText(e.accept(),1);reset();return true;
    }
    if(k==21||k==22){
-    e.move(k==21,prefs.getAll());paint();return true;
+    e.move(k==21,favorites);paint();return true;
    }
    if(k==112&&!e.right.isEmpty()){
     String keep=e.raw;
@@ -413,14 +423,14 @@ public class Ime extends InputMethodService {
     while(len<e.right.length()&&"6347_".indexOf(e.right.charAt(len-1))<0)len++;
     if(!e.dict.containsKey(e.right.substring(0,len)))len=1;
     String rest=e.right.substring(len);
-    e.suffix="";e.parse(rest,prefs.getAll());e.suffix=e.left();e.right=rest;parse(keep);return true;
+    e.suffix="";e.parse(rest,favorites);e.suffix=e.left();e.right=rest;parse(keep);return true;
    }
    if(k==111){getCurrentInputConnection().setComposingText("",1);reset();return true;}
    if(k==67){if(r.isEmpty())return true;parse(r.substring(0,r.length()-1));return true;}
    if(k==66){finish();return true;}
    if(k==KeyEvent.KEYCODE_DPAD_DOWN&&n>0){menu=new DeskMenu(DeskMenu.Mode.PICK,e.choices,e.index);displayMenu();return true;}
    if(k==KeyEvent.KEYCODE_DPAD_UP){
-    alternatives=e.alternatives(prefs.getAll());
+    alternatives=e.alternatives(favorites);
     if(!alternatives.values.isEmpty()){
      menu=new DeskMenu(DeskMenu.Mode.ALTERNATE,alternatives.values,0);displayMenu();return true;
     }
@@ -439,7 +449,7 @@ public class Ime extends InputMethodService {
   }
   if(Engine.KEYS.indexOf(c)<0&&!(c>='A'&&c<='Z'))return false;
   if(r.isEmpty()&&e.right.isEmpty()&&!Character.isLetter(c)&&!e.prefix.contains(""+c)&&!e.starts(c))return false;
-  if(r.length()>60){finish();r="";}
+  if(r.length()>=128||(r.length()>=60&&e.right.isEmpty()&&e.pending.isEmpty())){finish();r="";}
   parse(r+c);return true;
  }
 }

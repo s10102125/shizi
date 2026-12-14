@@ -4,31 +4,14 @@ import java.util.*;
 public class Engine {
  static final String KEYS="1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-6347";
  static final String Z="ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˊˇˋ˙";
- final Map<String,String> dict=new HashMap<>();
+ final Lexicon dict;
  final Set<String> prefix=new HashSet<>();
- final List<String> english=new ArrayList<>();
+ final List<String> english;
  final Map<String,Integer> pairs=new HashMap<>();
  final Map<String,String> continuation=new HashMap<>();
  final LinkedHashSet<String> custom=new LinkedHashSet<>();
  public Engine(InputStream file)throws IOException{
-  try(BufferedReader r=new BufferedReader(new InputStreamReader(file,"UTF-8"))){
-   String s;
-   while((s=r.readLine())!=null){
-    if(s.startsWith("!")){english.add(s.substring(1));continue;}
-    if(s.startsWith(":")){
-     int split=s.lastIndexOf(' ');String w=s.substring(1,split);
-     if(w.length()==2){
-      pairs.put(w,Integer.parseInt(s.substring(split+1)));
-      continuation.putIfAbsent(w.substring(0,1),w.substring(1));
-     }
-     continue;
-    }
-    int n=s.indexOf(' ');String k=s.substring(0,n);
-    dict.put(k,s.substring(n+1));
-    if(k.length()<=4&&single(k))
-     for(int i=1;i<n;i++)prefix.add(k.substring(0,i));
-   }
-  }
+  dict=new Lexicon(file,this);english=dict.english;
  }
  static boolean single(String k){
   for(int i=0;i<k.length()-1;i++)if("6347_".indexOf(k.charAt(i))>=0)return false;
@@ -38,7 +21,7 @@ public class Engine {
   if(w.length()<2)return false;
   for(String t:terms)if(t.equalsIgnoreCase(w))return true;
   for(String t:custom)if(t.equalsIgnoreCase(w))return true;
-  return Collections.binarySearch(english,w.toLowerCase(Locale.ROOT))>=0;
+  return dict.search(w.toLowerCase(Locale.ROOT))>=0;
  }
  boolean firstTone(){
   if(dict.containsKey(pending+"_"))return true;
@@ -86,6 +69,29 @@ public class Engine {
   for(int pos=0;pos<input.length();pos++){
    char c=input.charAt(pos);
    if(pending.isEmpty()){
+    // Keep a product version intact when the next syllable is complete.
+    if(Character.isUpperCase(c)){
+     int v=pos;
+     while(v<input.length()&&Character.isLetter(input.charAt(v)))v++;
+     if(v-pos>=3&&v<input.length()&&Character.isDigit(input.charAt(v))){
+      for(String term:terms)if(term.equalsIgnoreCase(input.substring(pos,v))){
+       do{
+        while(v<input.length()&&Character.isDigit(input.charAt(v)))v++;
+        if(v+1>=input.length()||input.charAt(v)!='.'||!Character.isDigit(input.charAt(v+1)))break;
+        v++;
+       }while(true);
+       if(v<input.length()&&Character.isLetter(input.charAt(v))){
+        for(int end=v+2;end<=Math.min(input.length(),v+4);end++){
+         if(!dict.containsKey(input.substring(v,end)))continue;
+         parse(input.substring(0,pos),prefs);
+         String prefixText=left()+input.substring(pos,v);
+         parse(input.substring(v),prefs);before=prefixText+before;raw=input;return;
+        }
+       }
+       break;
+      }
+     }
+    }
     int stop=pos;
     while(stop<input.length()&&"6347_".indexOf(input.charAt(stop))<0)stop++;
     for(int next=Math.max(pos+2,stop-3);stop<input.length()&&next<stop;next++){
@@ -338,7 +344,7 @@ public class Engine {
    for(String w:custom)if(typo(q,w.toLowerCase(Locale.ROOT)))return w;
   }
   if(q.length()<3)return "";
-  int start=-Collections.binarySearch(english,q)-1;
+  int start=-dict.search(q)-1;
   String best="";
   for(int i=Math.max(0,start);i<english.size()&&i<start+80;i++){
    String w=english.get(i);if(!w.startsWith(q))break;
