@@ -397,7 +397,7 @@ public class Ime extends InputMethodService {
   if(menuKey(k,ev)){used.add(k);return true;}
   if(!english&&!ev.isAltPressed()&&!ev.isMetaPressed()){
    if(ev.isCtrlPressed()){
-    String punctuation=DeskMenu.punctuation((char)ev.getUnicodeChar(0));
+    String punctuation=DeskMenu.punctuation(keyChar((char)ev.getUnicodeChar(0)));
     if(!punctuation.isEmpty()){finish();getCurrentInputConnection().commitText(punctuation,1);used.add(k);return true;}
    }
    if(k==KeyEvent.KEYCODE_GRAVE&&!ev.isCtrlPressed()){
@@ -407,6 +407,11 @@ public class Ime extends InputMethodService {
   if(english||ev.isCtrlPressed()||ev.isAltPressed()||ev.isMetaPressed()){finish();return super.onKeyDown(k,ev);}
   if(handle(k,ev)){used.add(k);return true;}
   finish();return super.onKeyDown(k,ev);
+ }
+ char keyChar(char c){
+  // 三星實體鍵盤選注音佈局時，按鍵送來的是注音符號（例如 ㄕ、ˋ）而非 ASCII，對應回按鍵碼。
+  int i=c>127?Engine.Z.indexOf(c):-1;
+  return i>=0?Engine.KEYS.charAt(i):c;
  }
  boolean handle(int k,KeyEvent event){
   String r=e.raw;int n=e.choices.size();
@@ -428,20 +433,25 @@ public class Ime extends InputMethodService {
    if(k==111){getCurrentInputConnection().setComposingText("",1);reset();return true;}
    if(k==67){if(r.isEmpty())return true;parse(r.substring(0,r.length()-1));return true;}
    if(k==66){finish();return true;}
-   if(k==KeyEvent.KEYCODE_DPAD_DOWN&&n>0){menu=new DeskMenu(DeskMenu.Mode.PICK,e.choices,e.index);displayMenu();return true;}
+   if(k==KeyEvent.KEYCODE_DPAD_DOWN){
+    if(n>0){menu=new DeskMenu(DeskMenu.Mode.PICK,e.choices,e.index);displayMenu();}
+    return true;
+   }
    if(k==KeyEvent.KEYCODE_DPAD_UP){
     alternatives=e.alternatives(favorites);
     if(!alternatives.values.isEmpty()){
-     menu=new DeskMenu(DeskMenu.Mode.ALTERNATE,alternatives.values,0);displayMenu();return true;
+     menu=new DeskMenu(DeskMenu.Mode.ALTERNATE,alternatives.values,0);displayMenu();
     }
+    return true;
    }
    if(k==61&&!e.suggest().isEmpty()){
     getCurrentInputConnection().commitText(e.accept(),1);reset();return true;
    }
   }
-  char c=(char)event.getUnicodeChar();
+  char c=keyChar((char)event.getUnicodeChar());
   if(c==' '){
    if(e.firstTone()){parse(r+"_");return true;}
+   if(!e.choices.isEmpty()&&e.pending.isEmpty()){choose();return true;}
    if(e.shortEnglish()&&!e.tail.equals(e.pending)){
     e.tail=e.pending;paint();
    }
