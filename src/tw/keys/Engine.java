@@ -34,6 +34,7 @@ public class Engine {
  List<String> choices=new ArrayList<>();
  int index=0;
  String right="",suffix="";
+ String lockedKeys="",lockedText="";
  String left(){return before+(choices.isEmpty()?"":choices.get(index))+tail;}
  String display(){return left()+suffix;}
  void move(boolean back,Map<String,?> prefs){
@@ -59,10 +60,31 @@ public class Engine {
    if(stop<all.length()&&dict.containsKey(all.substring(at,stop+1)))at=stop+1;else at++;
   }
   right=all.substring(at);suffix="";
-  parse(right,prefs);String shown=left();
+  parseInner(right,prefs);String shown=left();
   parse(all.substring(0,at),prefs);suffix=shown;
  }
  void parse(String input,Map<String,?> prefs){
+  if(input.isEmpty())lockedKeys=lockedText="";
+  if(!lockedKeys.isEmpty()){
+   if(input.startsWith(lockedKeys)){
+    parseInner(input.substring(lockedKeys.length()),prefs);
+    before=lockedText+before;raw=input;return;
+   }
+   // Cursor or backspace inside the confirmed part: show it unlocked but keep
+   // the lock, so returning to the end restores the confirmed choices.
+   if(lockedKeys.startsWith(input)){parseInner(input,prefs);return;}
+   lockedKeys=lockedText="";
+  }
+  parseInner(input,prefs);
+ }
+ // Confirm the current segment (space / candidate pick) without sending the
+ // composition, like ASUS Smart Input: the confirmed text stays underlined
+ // and editable until Enter, and later segments cannot change it.
+ boolean confirmSegment(Map<String,?> prefs){
+  if(!right.isEmpty()||choices.isEmpty()||!pending.isEmpty())return false;
+  lockedKeys=raw;lockedText=left();parse(raw,prefs);return true;
+ }
+ void parseInner(String input,Map<String,?> prefs){
   raw=input;before=key=tail="";choices.clear();index=0;
   if(input.startsWith("//")){pending=tail=input;return;}
   String pending="";List<String> parts=new ArrayList<>();
@@ -83,9 +105,9 @@ public class Engine {
        if(v<input.length()&&Character.isLetter(input.charAt(v))){
         for(int end=v+2;end<=Math.min(input.length(),v+4);end++){
          if(!dict.containsKey(input.substring(v,end)))continue;
-         parse(input.substring(0,pos),prefs);
+         parseInner(input.substring(0,pos),prefs);
          String prefixText=left()+input.substring(pos,v);
-         parse(input.substring(v),prefs);before=prefixText+before;raw=input;return;
+         parseInner(input.substring(v),prefs);before=prefixText+before;raw=input;return;
         }
        }
        break;
@@ -99,9 +121,9 @@ public class Engine {
      String rest=input.substring(next);
      int j=stop-next;
      if(j==rest.length()||!dict.containsKey(rest.substring(0,j+1)))continue;
-     parse(input.substring(0,pos),prefs);
+     parseInner(input.substring(0,pos),prefs);
      String left=left()+input.substring(pos,next);
-     parse(rest,prefs);before=left+before;raw=input;return;
+     parseInner(rest,prefs);before=left+before;raw=input;return;
     }
    }
    pending+=c;
@@ -163,15 +185,18 @@ public class Engine {
   }
  }
  static final class Alternates {
-  final String prefix,suffix;
+  final String prefix,suffix,learnKeys,rawValue,phoneticValue;
   final List<String> values;
-  Alternates(String prefix,String suffix,List<String> values){this.prefix=prefix;this.suffix=suffix;this.values=values;}
+  Alternates(String prefix,String suffix,List<String> values,String learnKeys,String rawValue,String phoneticValue){
+   this.prefix=prefix;this.suffix=suffix;this.values=values;
+   this.learnKeys=learnKeys;this.rawValue=rawValue;this.phoneticValue=phoneticValue;
+  }
   String replace(int i){return prefix+values.get(i)+suffix;}
  }
  String renderIsolated(String input,Map<String,?> prefs){
   String a=raw,b=before,k=key,t=tail,p=pending,r=right,s=suffix;
   int selected=index;List<String> previous=new ArrayList<>(choices);
-  try {right=suffix="";parse(input,prefs);return left();}
+  try {right=suffix="";parseInner(input,prefs);return left();}
   finally {raw=a;before=b;key=k;tail=t;pending=p;right=r;suffix=s;index=selected;choices.clear();choices.addAll(previous);}
  }
  Alternates alternatives(Map<String,?> prefs){
@@ -195,21 +220,25 @@ public class Engine {
    if(matches!=null)entries.addAll(Arrays.asList(matches.substring(0,matches.indexOf('\t')).split(" ")));
   }else if(!choices.isEmpty()){
    keys=key;value=choices.get(index);prefix=before;suffixText=suffix;entries.addAll(choices);
-  }else return new Alternates("","",Collections.emptyList());
+  }else return new Alternates("","",Collections.emptyList(),"","","");
   LinkedHashSet<String> options=new LinkedHashSet<>();
+  String rawValue="",phoneticValue="";
   if(!value.isEmpty())options.add(value);
   if(!keys.isEmpty()){
-   options.add(keys.replace('_',' '));
+   rawValue=keys.replace('_',' ');
+   options.add(rawValue);
    StringBuilder phonetic=new StringBuilder();
    for(char c:keys.toCharArray()){
     int n=KEYS.indexOf(c);
     if(n>=0)phonetic.append(Z.charAt(n));
     else if(c!='_')phonetic.append(c);
    }
-   if(phonetic.length()>0)options.add(phonetic.toString());
+   phoneticValue=phonetic.toString();
+   if(phonetic.length()>0)options.add(phoneticValue);
   }
   options.addAll(entries);
-  return new Alternates(prefix,suffixText,new ArrayList<>(options));
+  String learnKeys=dict.containsKey(keys)?keys:"";
+  return new Alternates(prefix,suffixText,new ArrayList<>(options),learnKeys,rawValue,phoneticValue);
  }
  static final String[] terms="Android Studio|Android|APP|Python|Firebase|GitHub|Samsung|Java|Canva|Moodle|PowerPoint|UNIGENT|ChatGPT|Google|Kotlin|Windows|DeX|Notion|Instagram|LINE|Threads|OpenAI|TypeScript|JavaScript|Bluetooth|Crosswalk|Logitech|NUVA|E-BOND|Excel|Spotify|Android|Photoshop|Illustrator|Figma|Discord|Telegram|Taiwan".split("[|]");
  String pending="";

@@ -128,7 +128,7 @@ public class Ime extends InputMethodService {
  }
  int menuWidth(){
   int width=layer.getWidth();
-  int want=menu.mode==DeskMenu.Mode.PICK?panel.listWidth:dp(menu.mode==DeskMenu.Mode.SHELF?390:342);
+  int want=menu.mode==DeskMenu.Mode.PICK?panel.listWidth:dp(menu.mode==DeskMenu.Mode.SHELF?390:menu.mode==DeskMenu.Mode.ALTERNATE?520:342);
   return width<=0?want:Math.min(want,Math.max(1,width-2*dp(8)));
  }
  int lastHeight=-1,lastCount;
@@ -172,8 +172,13 @@ public class Ime extends InputMethodService {
   if(i<0||i>=menu.values.size())return;
   InputConnection connection=getCurrentInputConnection();if(connection==null){reset();return;}
   switch(menu.mode){
-   case PICK:e.index=i;closeMenu();choose();return;
-   case ALTERNATE:connection.commitText(alternatives.replace(i),1);reset();return;
+   case PICK:e.index=i;closeMenu();confirmChoice();return;
+   case ALTERNATE:
+    String chosen=alternatives.values.get(i);
+    if(!alternatives.learnKeys.isEmpty()&&!chosen.equals(alternatives.rawValue)
+       &&!chosen.equals(alternatives.phoneticValue))
+     prefs.edit().putString(alternatives.learnKeys,chosen).apply();
+    connection.commitText(alternatives.replace(i),1);reset();return;
    case SYMBOL:
     String symbol=menu.values.get(i);finish();connection.commitText(symbol,1);return;
    case SHELF:
@@ -351,8 +356,12 @@ public class Ime extends InputMethodService {
   if(e!=null&&(!e.raw.isEmpty()||!e.right.isEmpty())&&connection!=null)connection.finishComposingText();
   reset();
  }
- void choose(){
-  if(!e.key.isEmpty())prefs.edit().putString(e.key,e.choices.get(e.index)).apply();paint();finish();
+ // Space / candidate pick confirms only the current segment and keeps the
+ // composition going (ASUS-style); Enter sends the whole composition.
+ void confirmChoice(){
+  if(!e.key.isEmpty()&&!e.choices.isEmpty())
+   prefs.edit().putString(e.key,e.choices.get(e.index)).apply();
+  if(e.confirmSegment(favorites))paint();else{paint();finish();}
  }
  public boolean onKeyUp(int k,KeyEvent ev){
   if((k==113||k==114)&&ctrlDown!=0){
@@ -428,7 +437,7 @@ public class Ime extends InputMethodService {
     while(len<e.right.length()&&"6347_".indexOf(e.right.charAt(len-1))<0)len++;
     if(!e.dict.containsKey(e.right.substring(0,len)))len=1;
     String rest=e.right.substring(len);
-    e.suffix="";e.parse(rest,favorites);e.suffix=e.left();e.right=rest;parse(keep);return true;
+    e.suffix="";e.parseInner(rest,favorites);e.suffix=e.left();e.right=rest;parse(keep);return true;
    }
    if(k==111){getCurrentInputConnection().setComposingText("",1);reset();return true;}
    if(k==67){if(r.isEmpty())return true;parse(r.substring(0,r.length()-1));return true;}
@@ -451,7 +460,7 @@ public class Ime extends InputMethodService {
   char c=keyChar((char)event.getUnicodeChar());
   if(c==' '){
    if(e.firstTone()){parse(r+"_");return true;}
-   if(!e.choices.isEmpty()&&e.pending.isEmpty()){choose();return true;}
+   if(!e.choices.isEmpty()&&e.pending.isEmpty()){confirmChoice();return true;}
    if(e.shortEnglish()&&!e.tail.equals(e.pending)){
     e.tail=e.pending;paint();
    }

@@ -22,7 +22,7 @@ final class DeskMenu {
   this.index=Math.max(0,Math.min(index,values.size()-1));
  }
  static DeskMenu symbols(){return new DeskMenu(Mode.SYMBOL,Arrays.asList(SYMBOLS[0]),0);}
- int stride(){return mode==Mode.PICK||mode==Mode.SHELF?1:COLS;}
+ int stride(){return mode==Mode.SYMBOL?COLS:1;}
  int base(){return index/capacity*capacity;}
  int pages(){return Math.max(1,(values.size()+capacity-1)/capacity);}
  int page(){return index/capacity+1;}
