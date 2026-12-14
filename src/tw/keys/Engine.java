@@ -1,0 +1,275 @@
+package tw.keys;
+import java.io.*;
+import java.util.*;
+public class Engine {
+ static final String KEYS="1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/-6347";
+ static final String Z="ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˊˇˋ˙";
+ final Map<String,String> dict=new HashMap<>();
+ final Set<String> prefix=new HashSet<>();
+ final List<String> english=new ArrayList<>();
+ final Map<String,Integer> pairs=new HashMap<>();
+ final Map<String,String> continuation=new HashMap<>();
+ final LinkedHashSet<String> custom=new LinkedHashSet<>();
+ public Engine(InputStream file)throws IOException{
+  try(BufferedReader r=new BufferedReader(new InputStreamReader(file,"UTF-8"))){
+   String s;
+   while((s=r.readLine())!=null){
+    if(s.startsWith("!")){english.add(s.substring(1));continue;}
+    if(s.startsWith(":")){
+     int split=s.lastIndexOf(' ');String w=s.substring(1,split);
+     if(w.length()==2){
+      pairs.put(w,Integer.parseInt(s.substring(split+1)));
+      continuation.putIfAbsent(w.substring(0,1),w.substring(1));
+     }
+     continue;
+    }
+    int n=s.indexOf(' ');String k=s.substring(0,n);
+    dict.put(k,s.substring(n+1));
+    if(k.length()<=4&&single(k))
+     for(int i=1;i<n;i++)prefix.add(k.substring(0,i));
+   }
+  }
+ }
+ static boolean single(String k){
+  for(int i=0;i<k.length()-1;i++)if("6347_".indexOf(k.charAt(i))>=0)return false;
+  return true;
+ }
+ boolean known(String w){
+  if(w.length()<2)return false;
+  for(String t:terms)if(t.equalsIgnoreCase(w))return true;
+  for(String t:custom)if(t.equalsIgnoreCase(w))return true;
+  return Collections.binarySearch(english,w.toLowerCase(Locale.ROOT))>=0;
+ }
+ boolean firstTone(){
+  if(dict.containsKey(pending+"_"))return true;
+  if(known(pending))return false;
+  for(int i=Math.max(2,pending.length()-3);i<pending.length();i++)
+   if(dict.containsKey(pending.substring(i)+"_")&&known(pending.substring(0,i)))return true;
+  return false;
+ }
+ String raw="",before="",key="",tail="";
+ List<String> choices=new ArrayList<>();
+ int index=0;
+ String right="",suffix="";
+ String left(){return before+(choices.isEmpty()?"":choices.get(index))+tail;}
+ String display(){return left()+suffix;}
+ void move(boolean back,Map<String,?> prefs){
+  String all=raw+right;int at=raw.length();
+  if(back){
+   if(at==0)return;
+   at--;
+   if("6347_".indexOf(all.charAt(at))>=0){
+    while(at>0&&"6347_".indexOf(all.charAt(at-1))<0){
+     int prior=at-1;
+     while(prior>0&&"6347_".indexOf(all.charAt(prior-1))<0)prior--;
+     if(known(all.substring(prior,at))&&dict.containsKey(all.substring(at,raw.length())))break;
+     at--;
+    }
+   }
+  }else{
+   if(at==all.length())return;
+   int stop=at;
+   while(stop<all.length()&&"6347_".indexOf(all.charAt(stop))<0)stop++;
+   if(stop<all.length()&&dict.containsKey(all.substring(at,stop+1)))at=stop+1;else at++;
+  }
+  right=all.substring(at);suffix="";
+  parse(right,prefs);String shown=left();
+  parse(all.substring(0,at),prefs);suffix=shown;
+ }
+ void parse(String input,Map<String,?> prefs){
+  raw=input;before=key=tail="";choices.clear();index=0;
+  if(input.startsWith("//")){pending=tail=input;return;}
+  String pending="";List<String> parts=new ArrayList<>();
+  for(int pos=0;pos<input.length();pos++){
+   char c=input.charAt(pos);
+   if(pending.isEmpty()){
+    int stop=pos;
+    while(stop<input.length()&&"6347_".indexOf(input.charAt(stop))<0)stop++;
+    for(int next=Math.max(pos+2,stop-3);stop<input.length()&&next<stop;next++){
+     if(!known(input.substring(pos,next)))continue;
+     String rest=input.substring(next);
+     int j=stop-next;
+     if(j==rest.length()||!dict.containsKey(rest.substring(0,j+1)))continue;
+     parse(input.substring(0,pos),prefs);
+     String left=left()+input.substring(pos,next);
+     parse(rest,prefs);before=left+before;raw=input;return;
+    }
+   }
+   pending+=c;
+   if(dict.containsKey(pending)){parts.add(pending);pending="";}
+  }
+  // Dynamic programming over syllable boundaries. Penalize unnecessary word breaks.
+  int size=parts.size();
+  int[] path=new int[size];double[] score=new double[size+1];
+  for(int i=size-1;i>=0;i--){
+   score[i]=Double.NEGATIVE_INFINITY;
+   String k="";
+   for(int j=i;j<Math.min(i+6,size);j++){
+    k+=parts.get(j);String entry=dict.get(k);if(entry==null)continue;
+    double v=score[j+1]+Integer.parseInt(entry.substring(entry.lastIndexOf('\t')+1))*0.065-12+3*(j-i);
+    if(prefs.containsKey(k))v+=1;
+    if(v>score[i]){score[i]=v;path[i]=j+1;}
+   }
+  }
+  for(int i=0;i<size;i=path[i]){
+   String best=String.join("",parts.subList(i,path[i]));
+   String entry=dict.get(best);
+   ArrayList<String> words=new ArrayList<>(Arrays.asList(entry.substring(0,entry.indexOf('\t')).split(" ")));
+   String fav=(String)prefs.get(best);
+   if(!before.isEmpty()&&words.size()>1){
+    String prev=before.substring(before.length()-1);
+    double max=-1;int pick=0;
+    for(int j=0;j<Math.min(8,words.size());j++){
+     double rank=Math.log1p(pairs.getOrDefault(prev+words.get(j).charAt(0),0))-2.2*j;
+     if(rank>max){pick=j;max=rank;}
+    }
+    if(pick>0)words.add(0,words.remove(pick));
+   }
+   if(fav!=null&&words.remove(fav))words.add(0,fav);
+   if(path[i]==size){key=best;choices.addAll(words);}
+   else before+=words.get(0);
+  }
+  // Prefer an explicit personal choice over the optional pronoun heuristic.
+  if(before.startsWith("他是")&&!prefs.containsKey("w8_g4")&&!prefs.containsKey("w8_")){
+   String line=left();
+   if(line.matches("他是(我的|我|一位|一個)?(學妹|學姊|妹妹|姊姊|姐姐|女生).*"))before="她"+before.substring(1);
+   if(line.matches("他是(我的|我|一隻)?(小狗|小貓|狗狗|貓咪).*"))before="牠"+before.substring(1);
+  }
+  this.pending=pending;
+  tail=pending;
+  if(prefix.contains(pending)){
+   tail="";for(char c:pending.toCharArray())tail+=Z.charAt(KEYS.indexOf(c));
+  }
+ }
+ static final class Alternates {
+  final String prefix,suffix;
+  final List<String> values;
+  Alternates(String prefix,String suffix,List<String> values){this.prefix=prefix;this.suffix=suffix;this.values=values;}
+  String replace(int i){return prefix+values.get(i)+suffix;}
+ }
+ String renderIsolated(String input,Map<String,?> prefs){
+  String a=raw,b=before,k=key,t=tail,p=pending,r=right,s=suffix;
+  int selected=index;List<String> previous=new ArrayList<>(choices);
+  try {right=suffix="";parse(input,prefs);return left();}
+  finally {raw=a;before=b;key=k;tail=t;pending=p;right=r;suffix=s;index=selected;choices.clear();choices.addAll(previous);}
+ }
+ Alternates alternatives(Map<String,?> prefs){
+  String keys,value,prefix,suffixText;
+  LinkedHashSet<String> entries=new LinkedHashSet<>();
+  if(!right.isEmpty()){
+   int end=0;
+   while(end<right.length()&&"6347_".indexOf(right.charAt(end))<0)end++;
+   if(end<right.length()&&dict.containsKey(right.substring(0,end+1)))end++;
+   else {
+    end=0;while(end<right.length()&&Character.isLetter(right.charAt(end)))end++;
+    if(end==0)end=1;
+   }
+   keys=right.substring(0,end);prefix=left();suffixText=renderIsolated(right.substring(end),prefs);
+   value=renderIsolated(keys,prefs);
+   String matches=dict.get(keys);
+   if(matches!=null)entries.addAll(Arrays.asList(matches.substring(0,matches.indexOf('\t')).split(" ")));
+  }else if(!pending.isEmpty()){
+   keys=pending;value=tail;prefix=before+(choices.isEmpty()?"":choices.get(index));suffixText=suffix;
+   String matches=dict.get(keys+"_");
+   if(matches!=null)entries.addAll(Arrays.asList(matches.substring(0,matches.indexOf('\t')).split(" ")));
+  }else if(!choices.isEmpty()){
+   keys=key;value=choices.get(index);prefix=before;suffixText=suffix;entries.addAll(choices);
+  }else return new Alternates("","",Collections.emptyList());
+  LinkedHashSet<String> options=new LinkedHashSet<>();
+  if(!value.isEmpty())options.add(value);
+  if(!keys.isEmpty()){
+   options.add(keys.replace('_',' '));
+   StringBuilder phonetic=new StringBuilder();
+   for(char c:keys.toCharArray()){
+    int n=KEYS.indexOf(c);
+    if(n>=0)phonetic.append(Z.charAt(n));
+    else if(c!='_')phonetic.append(c);
+   }
+   if(phonetic.length()>0)options.add(phonetic.toString());
+  }
+  options.addAll(entries);
+  return new Alternates(prefix,suffixText,new ArrayList<>(options));
+ }
+ static final String[] terms="Android Studio|Android|APP|Python|Firebase|GitHub|Samsung|Java|Canva|Moodle|PowerPoint|UNIGENT|ChatGPT|Google|Kotlin|Windows|DeX|Notion|Instagram|LINE|Threads|OpenAI|TypeScript|JavaScript|Bluetooth|Crosswalk|Logitech|NUVA|E-BOND|Excel|Spotify|Android|Photoshop|Illustrator|Figma|Discord|Telegram|Taiwan".split("[|]");
+ String pending="";
+ boolean shortEnglish(){return pending.matches("[a-zA-Z]+")&& !dict.containsKey(pending+"_");}
+ boolean typo(String a,String b){
+  if(a.equals(b)||Math.abs(a.length()-b.length())>1)return false;
+  if(a.length()>b.length())return typo(b,a);
+  int i=0;while(i<a.length()&&a.charAt(i)==b.charAt(i))i++;
+  if(a.length()<b.length())return a.substring(i).equals(b.substring(i+1));
+  if(a.substring(i+1).equals(b.substring(i+1)))return true;
+  return i+1<a.length()&&a.charAt(i)==b.charAt(i+1)&&a.charAt(i+1)==b.charAt(i)&&a.substring(i+2).equals(b.substring(i+2));
+ }
+ String correction(){
+  if(!pending.isEmpty()||!suffix.isEmpty())return "";
+  int end=raw.length();if(end<4)return "";
+  int count=0,start=end-1;
+  while(start>=0){
+   if("6347_".indexOf(raw.charAt(start))>=0&&++count==3)break;
+   start--;
+  }
+  String last=raw.substring(start+1);
+  if(last.matches(".*[A-Z].*")||count<2||!single(key)||!last.endsWith(key)||dict.containsKey(last))return "";
+  int best=54;String suggestion="";
+  for(int i=0;i<last.length();i++){
+   if("6347_".indexOf(last.charAt(i))<0)continue;
+   for(char tone:"6347_".toCharArray()){
+    String alt=last.substring(0,i)+tone+last.substring(i+1);
+    String match=dict.get(alt);if(match==null)continue;
+    int score=Integer.parseInt(match.substring(match.lastIndexOf('\t')+1));
+    if(score>best){best=score;suggestion=match.split("[ \t]")[0];}
+   }
+  }
+  if(suggestion.isEmpty()||left().codePointCount(0,left().length())<2)return "";
+  return left().substring(0,left().offsetByCodePoints(left().length(),-2))+suggestion;
+ }
+ Map<String,?> personal=Collections.emptyMap(),book=Collections.emptyMap();
+ boolean starts(char c){for(String k:personal.keySet())if(k.startsWith(""+c))return true;return c=='/';}
+ String expansion(){
+  if(!right.isEmpty())return "";
+  String code=raw.toLowerCase(Locale.ROOT);
+  Object value=code.startsWith("//")?book.get(code.substring(2)):personal.get(code);
+  return value==null?"":value.toString();
+ }
+ String accept(){
+  String value=expansion();if(!value.isEmpty())return value;
+  String fix=correction();
+  return fix.isEmpty()?before+(choices.isEmpty()?"":choices.get(index))+suggest()+suffix:fix;
+ }
+ String suggest(){
+  if(!right.isEmpty())return "";
+  String value=expansion();
+  if(!value.isEmpty()){
+   String preview=value.replace('\n',' ').replace('\r',' ');
+   return preview.length()>18?preview.substring(0,preview.offsetByCodePoints(0,Math.min(16,preview.codePointCount(0,preview.length()))))+"…":preview;
+  }
+  if(raw.startsWith("//"))return "";
+  String fix=correction();if(!fix.isEmpty())return fix;
+  if(pending.isEmpty()){
+   String d=left();
+   if(d.isEmpty())return "";
+   if(d.endsWith("銘傳"))return "大學";
+   if(d.endsWith("人工"))return "智慧";
+   if(d.endsWith("你好"))return "嗎";
+   return continuation.getOrDefault(d.substring(d.length()-1),"");
+  }
+  if(pending.length()<2)return "";
+  String q=pending.toLowerCase(Locale.ROOT);
+  for(String w:custom)if(w.length()>q.length()&&w.regionMatches(true,0,q,0,q.length()))return w;
+  for(String w:terms)if(w.length()>q.length()&&w.regionMatches(true,0,q,0,q.length()))return w;
+  if(known(q))return "";
+  if(q.length()>=4){
+   for(String w:terms)if(typo(q,w.toLowerCase(Locale.ROOT)))return w;
+   for(String w:custom)if(typo(q,w.toLowerCase(Locale.ROOT)))return w;
+  }
+  if(q.length()<3)return "";
+  int start=-Collections.binarySearch(english,q)-1;
+  String best="";
+  for(int i=Math.max(0,start);i<english.size()&&i<start+80;i++){
+   String w=english.get(i);if(!w.startsWith(q))break;
+   if(best.isEmpty()||w.length()<best.length())best=w;
+  }
+  return best.isEmpty()?"":pending+best.substring(q.length());
+ }
+}

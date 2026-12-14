@@ -1,0 +1,107 @@
+PASS 注音組字
+PASS 下鍵選單首選
+PASS 直式選單向下一列
+PASS 直式選單向上一列
+PASS 符號保留三欄
+PASS 下一頁數字 2
+PASS 末頁停在有效欄位
+PASS 翻頁循環
+PASS 向左循環
+PASS 游標尾端接受預測
+PASS 游標中間不接受預測
+PASS 上鍵保留已組好的前文
+PASS 上鍵列出原始按鍵
+PASS 上鍵列出注音
+PASS 上鍵不改動未選的組字
+PASS 替代文字保留右側剩餘組字
+PASS 英文糾錯仍正常
+PASS 保留多行快捷方式
+PASS 重音符號選單索引
+PASS 切換類別更新候選
+PASS 往回切換類別
+PASS Ctrl 標點映射
+PASS 空文字本方向鍵安全
+PASS 文字本縮圖不剪壞表情字元
+24 new engine/menu cases passed
+OK su3cl3↵ [你好] expected [你好]
+OK rup wu0  [今天] expected [今天]
+OK su3cl3Python [你好Python] expected [你好Python]
+OK Python su3cl3 [Python 你好] expected [Python 你好]
+OK Pythonsu3cl3 [Python你好] expected [Python你好]
+OK su3cl3Pythonji3 [你好Python我] expected [你好Python我]
+OK Pyt⇥ [Python] expected [Python]
+OK su3cl3⌫3 [你好] expected [你好]
+OK su3cl3⎋ [] expected []
+OK su3↓→↵ [妳] expected [妳]
+OK su3 [妳] expected [妳]
+OK su3↓2 [你] expected [你]
+OK su3↓→⎋ [你] expected [你]
+OK hello world  [hello world ] expected [hello world ]
+OK I  [I ] expected [I ]
+OK a  [a ] expected [a ]
+OK go  [go ] expected [go ]
+OK AI  [AI ] expected [AI ]
+OK Android Studio  [Android Studio ] expected [Android Studio ]
+OK 1234  [1234 ] expected [1234 ]
+OK su3cl3↓2 [妳好] expected [妳好]
+OK su3cl3 [妳好] expected [妳好]
+OK Pythonrup wu0  [Python今天] expected [Python今天]
+OK GitHubji3 [GitHub我] expected [GitHub我]
+OK Javaji3⌫3 [Java我] expected [Java我]
+OK keyboardsu3cl3 [keyboard你好] expected [keyboard你好]
+OK universityji3 [university我] expected [university我]
+OK notebookrup wu0  [notebook今天] expected [notebook今天]
+OK Pythno⇥ [Python] expected [Python]
+OK Andriod⇥ [Android] expected [Android]
+OK Andriod↵ [Andriod] expected [Andriod]
+OK su3cl3⇥ [你好嗎] expected [你好嗎]
+OK su3cl3←↓2 [妳好] expected [妳好]
+OK su3cl3←→↵ [你好] expected [你好]
+OK su3cl3←⎋ [] expected []
+OK su3cl3←⌫3 [你好] expected [你好]
+OK su3cl3←←ji3↵ [我你好] expected [我你好]
+OK ji3rup wu0  [我今天] expected [我今天]
+OK MyPro⇥ [MyProject] expected [MyProject]
+OK MyProjectji3 [MyProject我] expected [MyProject我]
+OK w8 g4vm,6ao4 [她是學妹] expected [她是學妹]
+OK w8 g4vm,62u4 [他是學弟] expected [他是學弟]
+OK au/6tj06⇥ [銘傳大學] expected [銘傳大學]
+OK yji4u,6⇥ [作業] expected [作業]
+OK abbott  [abbott ] expected [abbott ]
+OK sl4b; b;  [鬧嚷嚷] expected [鬧嚷嚷]
+OK su3cl3←⌦ [你] expected [你]
+OK rup wu0 ←⌦ [今] expected [今]
+OK i l ←6⌦ [喔6] expected [喔6]
+OK su3cl3←←⌦ [好] expected [好]
+OK Python←⌦ [Pytho] expected [Pytho]
+OK mcu⇥ [銘傳大學] expected [銘傳大學]
+OK mcu↵ [mcu] expected [mcu]
+OK //mail⇥ [您好，這是一封測試信。
+謝謝！] expected [您好，這是一封測試信。
+謝謝！]
+OK //mail⎋ [] expected []
+OK //mail⌫l⇥ [您好，這是一封測試信。
+謝謝！] expected [您好，這是一封測試信。
+謝謝！]
+OK //other↵ [//other] expected [//other]
+OK su3cl3→ [你好嗎] expected [你好嗎]
+OK su3cl3↑2 [su3cl3] expected [su3cl3]
+OK su3cl3←↑3 [你ㄏㄠˇ] expected [你ㄏㄠˇ]
+OK su3cl3←→→ [你好嗎] expected [你好嗎]
+OK su3cl3↓⎋↵ [你好] expected [你好]
+OK su3cl3`1 [你好，] expected [你好，]
+OK `⇥1 [「] expected [「]
+OK ` 1 [您好，這是一封測試信。
+謝謝！] expected [您好，這是一封測試信。
+謝謝！]
+OK ` ⎋su3cl3 [你好] expected [你好]
+OK g4↓↓↵ [事] expected [事]
+OK g4↓↓↑↵ [是] expected [是]
+OK g4↓2 [事] expected [事]
+OK g4↓⎋↵ [是] expected [是]
+70 cases 0 failed
+100000 actions completed. underscore artifacts: 0
+Readings 135187 incomplete 0
+space ambiguous aul
+English space conflicts 1 / 117249
+11 route checks passed
