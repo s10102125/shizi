@@ -34,7 +34,7 @@ public class Ime extends InputMethodService {
  void saveEntry(){
   if(entryBody==null)return;
   android.content.SharedPreferences book=getSharedPreferences("book",0);
-  String base=entryWord.replace("'","-"),code=base;
+  String base=entryWord.replace("'","-").replace(" ","-"),code=base;
   for(int i=2;book.contains(code)&&!entryBody.equals(book.getString(code,""));i++)code=base.substring(0,Math.min(32,base.length()))+"-"+i;
   book.edit().putString(code,entryBody).apply();
   e.book=book.getAll();saveButton.setText("已收藏  //"+code);saveButton.setEnabled(false);
@@ -81,11 +81,13 @@ public class Ime extends InputMethodService {
   CharSequence selected=ic.getSelectedText(0);
   String source=selected==null||selected.length()==0?e.pending:selected.toString();
   String w=Dictionary.word(source);
-  if(w.isEmpty()){message("請先選取一個英文單字");return;}
+  String phrase=w.isEmpty()?Dictionary.phrase(source):"";
+  if(w.isEmpty()&&phrase.isEmpty()){message("請先選取英文單字或片語");return;}
   removeLookup();int id=queryId;
   new Thread(()->{
-   String[] data=Dictionary.read(this,w);
-   new android.os.Handler(getMainLooper()).post(()->{if(queryId==id&&!skip)showEntry(w,data);});
+   String[] data=phrase.isEmpty()?Dictionary.read(this,w):Dictionary.readPhrase(this,phrase);
+   String title=phrase.isEmpty()?w:phrase;
+   new android.os.Handler(getMainLooper()).post(()->{if(queryId==id&&!skip)showEntry(title,data);});
   }).start();
  }
  Engine e; boolean shift,english,skip;
