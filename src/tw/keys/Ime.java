@@ -343,6 +343,20 @@ public class Ime extends InputMethodService {
    dismissLookup();
   }else queryId++;
   if(k==59||k==60){shift=ev.hasNoModifiers()||ev.isShiftPressed()&&!ev.isCtrlPressed()&&!ev.isAltPressed()&&!ev.isMetaPressed();return super.onKeyDown(k,ev);}
+  if(k>=KeyEvent.KEYCODE_F4&&k<=KeyEvent.KEYCODE_F12&&ev.hasNoModifiers()){
+   android.content.SharedPreferences settings=getSharedPreferences("settings",0);
+   int[] bindings=new int[3];
+   for(int i=0;i<3;i++)bindings[i]=settings.getInt(Bindings.keys[i],0);
+   int action=Bindings.match(k,bindings);
+   if(action>=0){
+    used.add(k);if(ev.getRepeatCount()!=0)return true;
+    closeMenu();
+    if(action==0)query();
+    else if(action==1){menu=DeskMenu.symbols();displayMenu();}
+    else openShelf();
+    return true;
+   }
+  }
   if(menuKey(k,ev)){used.add(k);return true;}
   if(!english&&!ev.isAltPressed()&&!ev.isMetaPressed()){
    if(ev.isCtrlPressed()){

@@ -13,6 +13,11 @@ public class Home extends Activity{
  boolean wide,night;
  LinearLayout pages,nav;
  Shelf personal,book;
+ final BackupUi backups=new BackupUi(this);
+ protected void onActivityResult(int code,int result,Intent data){
+  super.onActivityResult(code,result,data);
+  if((code==BackupUi.IMPORT||code==BackupUi.EXPORT)&&result==RESULT_OK&&data!=null)backups.result(code,data.getData());
+ }
  TextView[] tabs=new TextView[4];
  TextView state,enable;
  void styleDialog(AlertDialog dialog){
@@ -210,7 +215,9 @@ public class Home extends Activity{
   }
   markFinish(choices);
   editorUI.attach(opts,choices);
+  ShortcutUi.version(this,main);
   LinearLayout vocab=page("個人詞庫");
+  backups.attach(vocab);
   personal=new Shelf(this,vocab,false);
   LinearLayout bank=panel(vocab,18);title(bank,"英文詞庫",18,0);
   note(bank,"以空格分隔，最多 200 個詞。每個詞限 2–32 個英文字母或連字號。",8);
@@ -221,6 +228,7 @@ public class Home extends Activity{
   put(local,action("清除選字偏好",false,v->styleDialog(new AlertDialog.Builder(this,night?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert).setTitle("清除選字偏好？").setMessage("清除後無法復原，常用詞不受影響。").setNegativeButton("取消",null).setPositiveButton("清除",(d,i)->{getSharedPreferences("fav",0).edit().clear().apply();toast("已清除選字偏好");}).show())),-2,-2,14,0);
   book=new Shelf(this,page("快捷文字本"),true);
   LinearLayout guide=page("快捷鍵");
+  new ShortcutUi(this,guide);
   LinearLayout rows=panel(guide,18);
   String[] ks={"Ctrl × 2","F2 / F3","//代碼","Shift","空白鍵","6  3  4  7","↓","↑","←  →","1 – 9","Enter","→ / Tab","`","` → Space","Ctrl ＋ 標點","Esc"};
   String[] desc={"選取英文單字後連按兩下，查詢繁中釋義","查字時聽發音 / 加入快捷文字本","在中英混合模式按 Tab 插入文字","單按切換中英混合與英文","注音一聲或英文空格","二聲、三聲、四聲、輕聲","展開直式選字，↑↓ 移動，PgUp 或 PgDn 翻頁","查看原始英數鍵、注音或其他候選","移動組字位置或挑選候選詞","選單中按編號確認","確認目前的文字","游標在尾端時接受補全或修正","開啟符號；Tab 或 Page 鍵換分類","在符號選單按空白鍵，開啟快捷文字本","快速插入全形標點（Ctrl + . 輸入句號）","退出選單或取消組字"};

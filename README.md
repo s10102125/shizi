@@ -8,10 +8,16 @@
 
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
-| Android 9 以上 | 0.9.12 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.12.apk) |
-| 開發用 | 0.9.12 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.12-source.zip) |
+| Android 9 以上 | 0.9.13 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.13.apk) |
+| 開發用 | 0.9.13 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.13-source.zip) |
 
 > **需要實體鍵盤。** 拾字不提供螢幕鍵盤，請保留原本的輸入法，方便拔掉鍵盤後繼續打字。
+
+## 0.9.13 更新
+
+- **個人詞庫 → 備份與還原**　備份個人詞彙、英文常用詞及快捷文字。匯入前可確認新增筆數，重複代碼保留本機內容。備份未加密，請妥善保存。
+- **快捷鍵 → 自訂功能鍵**　可將查單字、符號選單、快捷文字本分別指定到 F4～F12。原有快捷鍵仍可使用。
+- **輸入設定 → 檢查更新**　手動開啟 [GitHub 版本狀態頁](./updates/0.9.13.md)，不需要給輸入法網路權限。
 
 ## 0.9.12 更新
 
@@ -63,11 +69,11 @@
 
 [Java 原始碼](./src/tw/keys) · [建置、測試與資料授權](./src/README.md)
 
-完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.12-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
+完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.13-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
 
 <details>
 <summary>APK SHA-256</summary>
 
-`c3c74fd8e6b4cf8e3bc5dcd0f8eb29d3124e34ad51599a1e531f11cffe5bcf35`
+`4eb92d69f6cbe36a579352b56979d49cae99db9e1dcb773254c4858a4ce9f8f0`
 
 </details>
