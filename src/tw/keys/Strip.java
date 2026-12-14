@@ -28,7 +28,7 @@ final class Strip extends TextView {
   accent=night?0xffe4e4e4:0xff474747;
   selected=night?0xff545454:0xffe5e5e5;
   if(popup){
-   surface=new Finish(Finish.current(getContext()));ink=surface.ink;accent=ink;muted=surface.small;
+   surface=Finish.read(getContext());ink=surface.ink;accent=ink;muted=surface.small;
    lens=surface.highlight(d);selected=surface.focus;edge=surface.edge;setBackground(surface.surface(d));
   }else setBackground(new Glass(getContext(),0,3));
   setTextColor(ink);

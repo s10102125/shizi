@@ -11,12 +11,12 @@ final class DeskPanel extends LinearLayout {
  final int ink,muted,accent,selected,soft;
  int listWidth;
  void buildList(Context ctx,DeskMenu menu){
-  Finish f=new Finish(Finish.current(ctx));
+  Finish f=Finish.read(ctx);
   setPadding(dp(6),dp(7),dp(6),dp(6));
   setBackground(f.surface(getResources().getDisplayMetrics().density));setElevation(dp(5));
   TextView foot=label(menu.page()+" / "+menu.pages(),10,f.small);
   foot.setGravity(Gravity.CENTER);
-  listWidth=Math.max(dp(100),dp(23)+(int)foot.getPaint().measureText(foot.getText().toString()));
+  listWidth=Math.max(dp(f.width),dp(23)+(int)foot.getPaint().measureText(foot.getText().toString()));
   int end=Math.min(menu.values.size(),menu.base()+DeskMenu.PAGE);
   for(int i=menu.base();i<end;i++){
    boolean active=menu.index==i;
@@ -24,9 +24,9 @@ final class DeskPanel extends LinearLayout {
    if(active){
     row.setBackground(f.highlight(getResources().getDisplayMetrics().density));
    }
-   TextView key=label(String.valueOf(i-menu.base()+1),11,active?f.active:f.small);
+   TextView key=label(String.valueOf(i-menu.base()+1),Math.max(11,f.font-5),active?f.active:f.small);
    key.setGravity(Gravity.CENTER);
-   TextView word=label(menu.values.get(i),16,active?f.active:f.ink);
+   TextView word=label(menu.values.get(i),f.font,active?f.active:f.ink);
    word.setIncludeFontPadding(false);
    if(active)word.setTypeface(Typeface.DEFAULT_BOLD);
    listWidth=Math.max(listWidth,dp(48)+(int)word.getPaint().measureText(menu.values.get(i)));

@@ -8,10 +8,16 @@
 
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
-| Android 9 以上 | 0.9.11 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.11.apk) |
-| 開發用 | 0.9.11 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.11-source.zip) |
+| Android 9 以上 | 0.9.12 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.12.apk) |
+| 開發用 | 0.9.12 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.12-source.zip) |
 
 > **需要實體鍵盤。** 拾字不提供螢幕鍵盤，請保留原本的輸入法，方便拔掉鍵盤後繼續打字。
+
+## 0.9.12 更新
+
+在「輸入設定」下方的「選字框外觀」調整透明度、背景模糊、字級、最小寬度和圓角。點一下預覽就能移動反白，試試原色、杏仁、紫藤或櫻花。設定會自動儲存，也能一鍵還原。
+
+背景模糊需 Android 12 以上且系統支援。關閉模糊時，選字框會自動降低透明度，方便閱讀。
 
 ## 0.9.11 更新
 
@@ -57,11 +63,11 @@
 
 [Java 原始碼](./src/tw/keys) · [建置、測試與資料授權](./src/README.md)
 
-完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.11-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
+完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.12-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
 
 <details>
 <summary>APK SHA-256</summary>
 
-`c56f8271ba9a7e06a1ef503950798b395d2af084a8470d847d57bcd345b3a4c9`
+`c3c74fd8e6b4cf8e3bc5dcd0f8eb29d3124e34ad51599a1e531f11cffe5bcf35`
 
 </details>

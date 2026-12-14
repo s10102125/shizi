@@ -197,6 +197,7 @@ public class Home extends Activity{
   }),-2,-2,9,0);
   divider(opts);
   title(opts,"選字框外觀",16,14);
+  AppearanceEditor editorUI=new AppearanceEditor(this);
   LinearLayout finishes=put(opts,box(false),-1,46,10,0);
   TextView[] choices=new TextView[4];
   for(int i=0;i<4;i++){
@@ -205,9 +206,10 @@ public class Home extends Activity{
    item.setGravity(Gravity.CENTER);item.setFocusable(true);
    if(i>0){Finish f=new Finish(id);item.setBackground(f.surface(getResources().getDisplayMetrics().density));item.setTextColor(f.ink);}
    else item.setBackground(new Glass(this,17,2));
-   item.setOnClickListener(v->{prefs.edit().putInt("finish",id).apply();markFinish(choices);});
+   item.setOnClickListener(v->{prefs.edit().putInt("finish",id).apply();markFinish(choices);editorUI.refresh();});
   }
   markFinish(choices);
+  editorUI.attach(opts,choices);
   LinearLayout vocab=page("個人詞庫");
   personal=new Shelf(this,vocab,false);
   LinearLayout bank=panel(vocab,18);title(bank,"英文詞庫",18,0);

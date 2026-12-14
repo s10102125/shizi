@@ -130,4 +130,5 @@ OK su3lc3←→⇥ [你好] expected [你好]
 Readings 135187 incomplete 0
 space ambiguous aul
 English space conflicts 1 / 117249
+70 appearance parameter checks passed
 11 route checks passed

@@ -28,6 +28,8 @@ final class Frost {
   try{
    WindowManager wm=ctx.getSystemService(WindowManager.class);
    if(wm==null||!wm.isCrossWindowBlurEnabled()){clear();return;}
+   Finish style=Finish.read(ctx);
+   if(style.blurDp==0){clear();return;}
    boolean fresh=popup==null;
    if(fresh){
     popup=new Dialog(ctx,android.R.style.Theme_Material_Dialog_NoActionBar);
@@ -38,14 +40,14 @@ final class Frost {
     win.setGravity(Gravity.TOP|Gravity.LEFT);
     win.setWindowAnimations(0);
     GradientDrawable shape=new GradientDrawable();
-    shape.setColor(0x01000000);shape.setCornerRadius(ctx.dp(17));
+    shape.setColor(0x01000000);shape.setCornerRadius(ctx.dp(style.radius));
     win.setBackgroundDrawable(shape);
-    win.setBackgroundBlurRadius(ctx.dp(26));
+    win.setBackgroundBlurRadius(ctx.dp(style.blurDp));
    }
    Window win=popup.getWindow();
    if(source!=panel){
     DeskPanel copy=new DeskPanel(ctx,bar,menu);
-    copy.setBackground(new Finish(Finish.current(ctx)).blurred(ctx.getResources().getDisplayMetrics().density));
+    copy.setBackground(style.blurred(ctx.getResources().getDisplayMetrics().density));
     copy.setElevation(0);
     win.setContentView(copy,new ViewGroup.LayoutParams(-1,-1));
     source=panel;
