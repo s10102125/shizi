@@ -13,6 +13,7 @@ final class DeskPanel extends LinearLayout {
  static int capacity(Context ctx,DeskMenu menu,int room){
   float d=ctx.getResources().getDisplayMetrics().density;
   if(menu.mode==DeskMenu.Mode.SHELF)return PopupBounds.rows(room,Math.round(70*d),Math.round(24*d)+2*Math.round(2*d));
+  if(menu.mode==DeskMenu.Mode.ALTERNATE)return 7;
   if(menu.mode!=DeskMenu.Mode.PICK)return DeskMenu.PAGE;
   TextView word=new TextView(ctx);word.setTextSize(Finish.read(ctx).font);
   word.setTypeface(Typeface.DEFAULT_BOLD);word.setIncludeFontPadding(false);
@@ -55,29 +56,26 @@ final class DeskPanel extends LinearLayout {
   setOrientation(VERTICAL);setPadding(dp(10),dp(8),dp(10),dp(8));
   setBackground(new Glass(ctx,18,3));setElevation(dp(7));
   if(menu.mode==DeskMenu.Mode.PICK){buildList(ctx,menu);return;}
-  LinearLayout head=new LinearLayout(ctx);head.setGravity(Gravity.CENTER_VERTICAL);
-  String title;
-  switch(menu.mode){
-   case ALTERNATE:title="替代文字";break;
-   case SYMBOL:title="符號  ·  "+DeskMenu.GROUPS[menu.group];break;
-   default:title="快捷文字本";
+  if(menu.mode!=DeskMenu.Mode.ALTERNATE){
+   LinearLayout head=new LinearLayout(ctx);head.setGravity(Gravity.CENTER_VERTICAL);
+   String title=menu.mode==DeskMenu.Mode.SYMBOL?"符號  ·  "+DeskMenu.GROUPS[menu.group]:"快捷文字本";
+   TextView name=label(title,14,accent);name.setTypeface(Typeface.DEFAULT_BOLD);
+   head.addView(name,new LayoutParams(0,dp(28),1));
+   head.addView(label(menu.page()+" / "+menu.pages(),11,muted));addView(head);
   }
-  TextView name=label(title,14,accent);name.setTypeface(Typeface.DEFAULT_BOLD);
-  head.addView(name,new LayoutParams(0,dp(28),1));
-  head.addView(label(menu.page()+" / "+menu.pages(),11,muted));addView(head);
   if(menu.values.isEmpty()){
    TextView empty=label(menu.mode==DeskMenu.Mode.SHELF?"還沒有收藏，請到「快捷文字本」新增。":"目前沒有可用的替代文字。",13,muted);
    addView(empty,new LayoutParams(-1,dp(39)));
   } else {
-   int cols=menu.mode==DeskMenu.Mode.SHELF?1:DeskMenu.COLS;
+   int cols=menu.mode==DeskMenu.Mode.SHELF?1:menu.mode==DeskMenu.Mode.ALTERNATE?Math.max(1,Math.min(menu.values.size(),menu.base()+menu.capacity)-menu.base()):DeskMenu.COLS;
    int last=Math.min(menu.values.size(),menu.base()+menu.capacity);
    for(int k=menu.base();k<last;k+=cols){
     LinearLayout row=new LinearLayout(ctx);
     for(int c=0;c<cols;c++){
      int i=k+c; boolean has=i<last;
-     LayoutParams layout=new LayoutParams(0,dp(cols==1?24:34),1);
+     LayoutParams layout=new LayoutParams(0,dp(menu.mode==DeskMenu.Mode.ALTERNATE?38:cols==1?24:34),1);
      layout.setMargins(dp(2),dp(2),dp(2),dp(2));
-     TextView cell=label(has?(i-menu.base()+1)+"  "+menu.values.get(i):"",cols==1?12:15,ink);
+     TextView cell=label(has?(menu.mode==DeskMenu.Mode.ALTERNATE?menu.values.get(i):(i-menu.base()+1)+"  "+menu.values.get(i)):"",menu.mode==DeskMenu.Mode.ALTERNATE?16:cols==1?12:15,ink);
      cell.setPadding(dp(7),0,dp(5),0);
      cell.setGravity((cols==1?Gravity.START:Gravity.CENTER_HORIZONTAL)|Gravity.CENTER_VERTICAL);
      if(has){
@@ -91,7 +89,7 @@ final class DeskPanel extends LinearLayout {
     addView(row);
    }
   }
-  String hint=menu.mode==DeskMenu.Mode.SYMBOL?"Tab / PgUp / PgDn 換類  ·  Space 文字本":"方向鍵移動  ·  1–9 選擇  ·  Esc 返回";
+  String hint=menu.mode==DeskMenu.Mode.SYMBOL?"Tab / PgUp / PgDn 換類  ·  Space 文字本":menu.mode==DeskMenu.Mode.ALTERNATE?"←→ 移動  ·  Enter 確認  ·  Esc 返回":"方向鍵移動  ·  1–9 選擇  ·  Esc 返回";
   TextView foot=label(hint,10,muted);
   LayoutParams footer=new LayoutParams(-1,dp(22));footer.topMargin=dp(3);addView(foot,footer);
  }
