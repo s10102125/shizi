@@ -9,6 +9,30 @@ final class Dictionary {
   String w=raw.trim().replace('’','\'').replaceAll("^[^a-zA-Z]+|[^a-zA-Z]+$","").toLowerCase(Locale.ROOT);
   return w.matches("[a-z][a-z'-]{0,39}")?w:"";
  }
+ static String phrase(String raw){
+  String p=raw.trim().replace('’','\'').replaceAll("\\s+"," ")
+   .replaceAll("^[^a-zA-Z]+|[^a-zA-Z]+$","").toLowerCase(Locale.ROOT);
+  String[] parts=p.split(" ");
+  if(parts.length<2||parts.length>6||p.length()>60)return "";
+  for(String part:parts)if(!part.matches("[a-z][a-z'-]{0,39}"))return "";
+  return p;
+ }
+ static String[] readPhrase(Context ctx,String p){
+  String[] exact=read(ctx,p);
+  if(exact!=null)return exact;
+  StringBuilder body=new StringBuilder();
+  for(String part:p.split(" ")){
+   String[] data=read(ctx,part);
+   if(body.length()>0)body.append("\n\n");
+   body.append(part);
+   if(data==null)body.append("　（查無此字）");
+   else{
+    if(!data[1].isEmpty())body.append(" [").append(data[1]).append("]");
+    body.append("\n").append(data[2].split("\n")[0]);
+   }
+  }
+  return new String[]{p,"",body.toString()};
+ }
  static String[] read(Context ctx,String w){
   if(w.isEmpty())return null;
   try(BufferedReader in=new BufferedReader(new InputStreamReader(ctx.getAssets().open("dict/"+w.substring(0,Math.min(2,w.length()))+".txt"),"UTF-8"))){
