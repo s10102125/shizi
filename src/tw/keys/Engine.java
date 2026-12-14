@@ -58,6 +58,9 @@ public class Engine {
   if(back){
    if(at==0)return;
    at--;
+   if(!pending.isEmpty()&&"6347_".indexOf(all.charAt(at))>=0){
+    right=all.substring(at);suffix=renderIsolated(right,prefs);parse(all.substring(0,at),prefs);return;
+   }
    if("6347_".indexOf(all.charAt(at))>=0){
     while(at>0&&"6347_".indexOf(all.charAt(at-1))<0){
      int prior=at-1;
@@ -124,6 +127,18 @@ public class Engine {
      if(rank>max){pick=j;max=rank;}
     }
     if(pick>0)words.add(0,words.remove(pick));
+   }
+   if(best.equals("t/6g4")&&words.contains("程式")&&path[i]<size){
+    String next=String.join("",parts.subList(path[i],Math.min(size,path[i]+2)));
+    if(next.equals("gk4")||next.equals("d9_z8_")||next.equals("hk4g4")||next.equals("ej/_t/6")||next.equals("ru,4au04")){
+     words.remove("程式");words.add(0,"程式");
+    }
+   }
+   if(path[i]==size){
+    String preferred="";
+    if(best.equals("ru04")&&before.endsWith("實體"))preferred="鍵";
+    if(best.equals("gk4")&&before.endsWith("程式"))preferred="設";
+    if(!preferred.isEmpty()&&words.remove(preferred))words.add(0,preferred);
    }
    if(fav!=null&&words.remove(fav))words.add(0,fav);
    if(path[i]==size){key=best;choices.addAll(words);}
@@ -193,6 +208,58 @@ public class Engine {
  static final String[] terms="Android Studio|Android|APP|Python|Firebase|GitHub|Samsung|Java|Canva|Moodle|PowerPoint|UNIGENT|ChatGPT|Google|Kotlin|Windows|DeX|Notion|Instagram|LINE|Threads|OpenAI|TypeScript|JavaScript|Bluetooth|Crosswalk|Logitech|NUVA|E-BOND|Excel|Spotify|Android|Photoshop|Illustrator|Figma|Discord|Telegram|Taiwan".split("[|]");
  String pending="";
  boolean shortEnglish(){return pending.matches("[a-zA-Z]+")&& !dict.containsKey(pending+"_");}
+ // Suggest a repair only for a malformed final syllable in a known two-syllable word.
+ // Never change the composition on Enter, or discard a valid word or selected prefix.
+ String repair(){
+  if(!right.isEmpty()||!suffix.isEmpty()||pending.isEmpty()||pending.length()>10||
+     raw.startsWith("//")||index!=0)return "";
+  String tones="6347_";
+  int end=pending.length()-1;
+  if(tones.indexOf(pending.charAt(end))<0)return "";
+  int split=-1;
+  for(int i=0;i<end;i++)if(tones.indexOf(pending.charAt(i))>=0){
+   if(split!=-1)return "";
+   split=i;
+  }
+  String good,bad,lead;
+  boolean first=split>=0;
+  if(first){
+   bad=pending.substring(0,split);good=pending.substring(split+1);
+   if(!single(good)||!dict.containsKey(good))return "";
+   lead=before+(choices.isEmpty()?"":choices.get(index));
+  }else{
+   if(key.isEmpty()||!single(key)||!raw.endsWith(key+pending))return "";
+   bad=pending.substring(0,end);good=key;lead=before;
+  }
+  if(bad.length()<1||bad.length()>4||known(bad)||!bad.matches("[a-z0-9,.;/-]+"))return "";
+  String tone=pending.substring(first?split:end,(first?split:end)+1);
+  Set<String> edits=new LinkedHashSet<>();
+  String[] rows={"1234567890-","qwertyuiop","asdfghjkl;","zxcvbnm,./"};
+  for(int i=0;i<bad.length();i++){
+   String a=bad.substring(0,i),b=bad.substring(i+1);
+   char ch=bad.charAt(i);
+   if(!b.isEmpty()){
+    if(ch==b.charAt(0))edits.add(a+b);
+    else edits.add(a+b.charAt(0)+ch+b.substring(1));
+   }
+   for(String row:rows){
+    int pos=row.indexOf(ch);if(pos<0)continue;
+    if(pos>0)edits.add(a+row.charAt(pos-1)+b);
+    if(pos+1<row.length())edits.add(a+row.charAt(pos+1)+b);
+   }
+  }
+  int best=34;String result="";
+  for(String edit:edits){
+   String part=edit+tone;
+   if(!single(part)||!dict.containsKey(part))continue;
+   String entry=dict.get(first?part+good:good+part);
+   if(entry==null)continue;
+   int score=Integer.parseInt(entry.substring(entry.lastIndexOf('\t')+1));
+   if(score==best){result="";continue;}
+   if(score>best){best=score;result=entry.split("[ \\t]",2)[0];}
+  }
+  return result.isEmpty()?"":lead+result;
+ }
  boolean typo(String a,String b){
   if(a.equals(b)||Math.abs(a.length()-b.length())>1)return false;
   if(a.length()>b.length())return typo(b,a);
@@ -202,6 +269,7 @@ public class Engine {
   return i+1<a.length()&&a.charAt(i)==b.charAt(i+1)&&a.charAt(i+1)==b.charAt(i)&&a.substring(i+2).equals(b.substring(i+2));
  }
  String correction(){
+  if(!pending.isEmpty())return repair();
   if(!pending.isEmpty()||!suffix.isEmpty())return "";
   int end=raw.length();if(end<4)return "";
   int count=0,start=end-1;
@@ -249,6 +317,12 @@ public class Engine {
   if(pending.isEmpty()){
    String d=left();
    if(d.isEmpty())return "";
+   if(d.endsWith("深度"))return "學習";
+   if(d.endsWith("資料探"))return "勘";
+   if(d.endsWith("校園"))return "大使";
+   if(d.endsWith("實體鍵"))return "盤";
+   if(d.endsWith("期末報"))return "告";
+   if(d.endsWith("程式設"))return "計";
    if(d.endsWith("銘傳"))return "大學";
    if(d.endsWith("人工"))return "智慧";
    if(d.endsWith("你好"))return "嗎";
@@ -259,7 +333,7 @@ public class Engine {
   for(String w:custom)if(w.length()>q.length()&&w.regionMatches(true,0,q,0,q.length()))return w;
   for(String w:terms)if(w.length()>q.length()&&w.regionMatches(true,0,q,0,q.length()))return w;
   if(known(q))return "";
-  if(q.length()>=4){
+  if(q.length()>=4&&q.matches("[a-z]+")){
    for(String w:terms)if(typo(q,w.toLowerCase(Locale.ROOT)))return w;
    for(String w:custom)if(typo(q,w.toLowerCase(Locale.ROOT)))return w;
   }

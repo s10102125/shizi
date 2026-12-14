@@ -8,10 +8,16 @@
 
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
-| Android 9 以上 | 0.9.10 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.10.apk) |
-| 開發用 | 0.9.10 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.10-source.zip) |
+| Android 9 以上 | 0.9.11 測試版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.11.apk) |
+| 開發用 | 0.9.11 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.11-source.zip) |
 
 > **需要實體鍵盤。** 拾字不提供螢幕鍵盤，請保留原本的輸入法，方便拔掉鍵盤後繼續打字。
+
+## 0.9.11 更新
+
+- 試打 `su3lc3` 或 `su3ccl3`，按 Tab 或 → 接受「你好」的修正建議。按 Enter 會保留原組字。
+- 依後文區分「城市」和「程式」，例如「程式開發」。
+- 輸入 `Python3` 時，英文拼字修正不再建議刪除數字。
 
 ## 選字框預覽
 
@@ -51,11 +57,11 @@
 
 [Java 原始碼](./src/tw/keys) · [建置、測試與資料授權](./src/README.md)
 
-完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.10-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
+完整詞庫收錄在原始碼 ZIP。建置前請解壓縮該檔，或在本目錄執行 `unzip -n Shizi-0.9.11-source.zip 'src/assets/*'` 補齊資料。請使用自己的簽署金鑰。這是獨立開發專案，與華碩及三星無隸屬關係。
 
 <details>
 <summary>APK SHA-256</summary>
 
-`87995b34a6c22ee15429d777950d042238b89d69dc878f23b47690bc129681ed`
+`c56f8271ba9a7e06a1ef503950798b395d2af084a8470d847d57bcd345b3a4c9`
 
 </details>

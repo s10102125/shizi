@@ -248,7 +248,8 @@ public class Ime extends InputMethodService {
   card.setTranslationX(x);card.setTranslationY(y);
   card.setVisibility(View.VISIBLE);bar.setAlpha(0);
  }
- public void onDestroy(){if(route!=null)route.stop();closeMenu();removeLookup();audio.close();hideCard();super.onDestroy();}
+ private boolean destroyed;
+ public void onDestroy(){destroyed=true;if(route!=null)route.stop();closeMenu();removeLookup();audio.close();hideCard();super.onDestroy();}
  android.content.SharedPreferences prefs;
  Set<Integer> used=new HashSet<>();
  KeyboardRoute route;
@@ -256,7 +257,7 @@ public class Ime extends InputMethodService {
   super.onCreate();audio=new Dictionary.Audio(this);prefs=getSharedPreferences("fav",0);
   route=new KeyboardRoute(this);
   new Thread(()->{
-   try{Engine loaded=new Engine(getAssets().open("lex"));new android.os.Handler(getMainLooper()).post(()->{e=loaded;configure();});}
+   try{Engine loaded=new Engine(getAssets().open("lex"));new android.os.Handler(getMainLooper()).post(()->{if(destroyed)return;e=loaded;configure();});}
    catch(java.io.IOException ex){android.util.Log.e("Keys","Dictionary unavailable",ex);}
   }).start();
  }
@@ -309,7 +310,8 @@ public class Ime extends InputMethodService {
  }
  void parse(String s){closeMenu();e.parse(s,prefs.getAll());paint();}
  void finish(){
-  if((!e.raw.isEmpty()||!e.right.isEmpty())&&getCurrentInputConnection()!=null)getCurrentInputConnection().finishComposingText();
+  InputConnection connection=getCurrentInputConnection();
+  if(e!=null&&(!e.raw.isEmpty()||!e.right.isEmpty())&&connection!=null)connection.finishComposingText();
   reset();
  }
  void choose(){

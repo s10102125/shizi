@@ -68,6 +68,17 @@ public class Probe {
  test("su3cl3`1","你好，");test("`⇥1","「");test("` 1","您好，這是一封測試信。\\n謝謝！");
  e.book=Collections.emptyMap();test("` ⎋su3cl3","你好");
  prefs.clear();test("g4↓↓↵","事");prefs.clear();test("g4↓↓↑↵","是");prefs.clear();test("g4↓2","事");prefs.clear();test("g4↓⎋↵","是");
+ prefs.clear();
+ test("su3lc3⇥","你好");test("su3ccl3→","你好");test("su3vl3⇥","你好");
+ test("yji4,u4⇥","作業");test("yji4uu,4→","作業");test("rup wu0 su3lc3⇥","今天你好");
+ test("su3lc3↵","你lc3");test("su3lc3⎋","");test("su3lc3⌫⌫⌫cl3↵","你好");
+ test("su3dl3↵","你考");test("su3xl3↵","你老");
+ test("Python3→","Python3");test("Java7→","Java7");test("GitHub4→","GitHub4");
+ test("t/6g4d9 z8 ↵","程式開發");test("t/6g4hk4g4↵","程式測試");
+ test("t/6g4ej/ t/6g ↵","程式工程師");test("t/6g4ru,4au04↵","程式介面");
+ test("t/6g4↵","城市");test("gp 2j4⇥","深度學習");test("vul4m06→","校園大使");
+ test("fu6ai41l4⇥","期末報告");test("y xul4w04⇥","資料探勘");test("g6wu3ru04⇥","實體鍵盤");
+ test("t/6g4gk4⇥","程式設計");test("su3lc3←→⇥","你好");
  System.out.println(count+" cases "+bad+" failed");
  if(bad>0)throw new AssertionError();
  }
