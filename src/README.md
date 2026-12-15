@@ -1,11 +1,11 @@
-# 拾字 1.0.0-rc.1｜Android 實體鍵盤版
+# 拾字 1.0.0-rc.2｜Android 實體鍵盤版
 
 在三星平板等 Android 9 以上裝置搭配實體鍵盤使用。這是獨立開發的繁體中文輸入法，並非華碩官方產品。不要求網路權限，詞庫與快捷文字留在本機。
 
 ## 立即試用
 
-1. 安裝「拾字 1.0.0-rc.1」，打開後點「啟用拾字」。在系統輸入法列表啟用「拾字 1.0.0-rc.1」。
-2. 回到設定頁點「切換輸入法」，選「拾字 1.0.0-rc.1」，接上實體鍵盤，在試打區打 `su3cl3`。
+1. 安裝「拾字 1.0.0-rc.2」，打開後點「啟用拾字」。在系統輸入法列表啟用「拾字 1.0.0-rc.2」。
+2. 回到設定頁點「切換輸入法」，選「拾字 1.0.0-rc.2」，接上實體鍵盤，在試打區打 `su3cl3`。
 3. 按 ↓ 可開直式選字浮窗，每頁最多 9 字，↑↓ 逐項移動，PgUp 或 PgDn 翻頁，按數字或 Enter 選擇；按 ↑ 可切換候選字、原始按鍵或注音；游標在尾端而且有建議時，→ 或 Tab 接受補全。
 4. 按 Esc 下方的重音鍵開啟符號選單，Tab 或 Page Up／Page Down 換分類。符號選單裡按空白鍵，會開啟快捷文字本；原本的 `//代碼`＋Tab 仍可用。中英混合模式可用 Ctrl＋逗號／句點等輸入全形標點。
 
@@ -129,3 +129,10 @@ javac -encoding UTF-8 -d classes src/tw/keys/Engine.java src/tw/keys/Lexicon.jav
 java -Xmx210m -cp classes tw.keys.LexCheck
 java -Xms128m -Xmx128m -XX:+UseSerialGC -cp classes tw.keys.Bench
 ```
+# 拾字 1.0.0-rc.2 候選版
+
+[下載 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.2.apk) · [歷代版本](https://github.com/s10102125/shizi/tree/main/archive)
+
+安裝後，設定頁和快捷設定磚都會使用新的幾何鍵盤標誌。設定頁跟隨拾字的外觀選項，桌面圖示則使用系統的亮暗資源。Android 13 以上另提供單色圖層，供支援主題圖示的啟動器配色。
+
+可直接從同簽章的 rc.1 更新。已驗證 APK 簽章與圖示資源，尚未在三星平板或 DeX 實測。輸入引擎沿用 rc.1，英文 aul 加空格仍可能轉為「喵」。

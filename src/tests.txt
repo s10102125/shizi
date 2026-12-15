@@ -1,3 +1,4 @@
+1.0.0-rc.2 JVM tests
 PASS 注音組字
 PASS 下鍵選單首選
 PASS 直式選單向下一列
@@ -139,14 +140,15 @@ English space conflicts 1 / 117249
 29 route checks passed
 10169 layout and pagination assertions passed
 31 backup and key binding checks passed
-0.9.14 then RC candidate digests
+APK signature v3 verified. Checked launcher v26/v33, monochrome, light and night resources.
+0.9.14 then RC.1 candidate digests
 135187 readings, 117249 words, candidate SHA256 GytK9jx28eV0yTFBPZFlmDH9eq1zXnK+A++tIBHhZ1s=
 135187 readings, 117249 words, candidate SHA256 GytK9jx28eV0yTFBPZFlmDH9eq1zXnK+A++tIBHhZ1s=
 0.9.14
 27.88 MiB 221.2 ms load 22.0 us p95 (5550) 
 27.88 MiB 258.5 ms load 27.2 us p95 (5550) 
 27.88 MiB 274.8 ms load 25.3 us p95 (5550) 
-RC
+RC.1
 9.62 MiB 122.0 ms load 21.7 us p95 (5550) 
 9.62 MiB 156.3 ms load 53.0 us p95 (5550) 
 9.62 MiB 206.4 ms load 72.9 us p95 (5550) 

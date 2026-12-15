@@ -46,7 +46,7 @@ final class ShortcutUi{
  }
  static void version(Home h,LinearLayout parent){
   LinearLayout row=h.put(parent,h.box(false),-1,-2,16,0);
-  String version="1.0.0-rc.1";
+  String version="1.0.0-rc.2";
   try{version=h.getPackageManager().getPackageInfo(h.getPackageName(),0).versionName;}catch(Exception ignored){}
   final String v=version;
   h.put(row,h.label("拾字 "+v,14,h.muted,false),0,-2,0,1);
