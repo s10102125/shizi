@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./shizi.svg" width="96" alt="拾字輸入法 Logo">
+
 # 拾字 Shizi
 
 **Android 實體鍵盤專用的繁體中文注音輸入法**
