@@ -51,6 +51,8 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 
 ## 下載
 
+[歷代版本下載](./archive/README.md) · [檔案校驗碼](./archive/SHA256SUMS)
+
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
 | Android 9 以上 | 1.0.0-rc.1 候選版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.1.apk) |
