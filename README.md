@@ -12,7 +12,7 @@
 接上鍵盤，用你熟悉的注音鍵位打字。中英混打、方向鍵選字、選取單字連按兩次 Ctrl 查意思，全部離線完成。
 
 [![Android](https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white)](#下載)
-[![Version](https://img.shields.io/badge/版本-1.0.0--rc.2_候選版-blue)](#下載)
+[![Version](https://img.shields.io/badge/版本-1.0.0--rc.3_候選版-blue)](#下載)
 [![Privacy](https://img.shields.io/badge/網路權限-不申請-success)](#隱私)
 [![Java](https://img.shields.io/badge/Java-原生開發-orange?logo=openjdk&logoColor=white)](#開發與建置)
 
@@ -55,6 +55,8 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 
 | 平台 | 版本 | 下載 |
 | --- | --- | --- |
+| Android 9 以上 | 1.0.0-rc.3 候選版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.3.apk) |
+| 開發用 | 1.0.0-rc.3 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.3-source.zip) |
 | Android 9 以上 | 1.0.0-rc.2 候選版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.2.apk) |
 | 開發用 | 1.0.0-rc.2 | [原始碼與完整詞庫 ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.2-source.zip) |
 | Android 9 以上 | 1.0.0-rc.1 候選版 | [安裝檔 APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.1.apk) |
@@ -68,6 +70,8 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 
 <details>
 <summary>APK SHA-256</summary>
+
+1.0.0-rc.3 `cf5dd3f97bcb12b4280d7c0632edfd74a94bec9a7b9aa24034f3c9749b2fd0e4`
 
 1.0.0-rc.2 `e3570ef3adf5fac572862adc864ddf09dda2bd1b445c2e1ecc1dbcc42b847eab`
 
@@ -86,6 +90,8 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 ## 操作指南
 
 ### 打字與選字
+
+打 `e`、`0` 時，小框依序顯示「ㄍ」「ㄍㄢ」。再按 `4`，小框收起，正文預設顯示「幹」。此時按 ↓ 可改選「淦」等同音字。
 
 - 標準注音鍵位組字，左右鍵可在組字內移動，候選區的 `│` 標示目前位置。
 - 按 ↓ 展開直式選字浮窗，↑↓ 逐項移動、PgUp／PgDn 翻頁，按數字或 Enter 選擇；Esc 保留組字並收起選單。
@@ -170,11 +176,17 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 
 ## 版本更新摘要
 
+### 1.0.0-rc.3 候選版
+
+注音小框只顯示正在輸入的音節，聲調完成後自動收起。按 ↓ 可重新選字。
+
+[操作示例](./updates/1.0.0-rc.3.md) · [測試紀錄](./src/tests.txt)
+
 ### 1.0.0-rc.2 候選版
 
 換上黑白幾何鍵盤標誌。設定頁跟隨拾字外觀，桌面圖示提供亮暗與單色版本，實際配色由啟動器決定。
 
-[版本說明](./updates/1.0.0-rc.2.md) · [測試紀錄](./src/tests.txt)
+[版本說明](./updates/1.0.0-rc.2.md) · [測試紀錄](https://github.com/s10102125/shizi/blob/e57dbd964c087ddbfb5a00cbe5ee3b894ba578f0/src/tests.txt)
 
 ### 1.0.0-rc.1 候選版
 
@@ -218,7 +230,7 @@ Android 平板接上實體鍵盤之後，打繁體中文常常變得很彆扭：
 - 原始碼：[src/tw/keys](./src/tw/keys)
 - 建置、測試與資料授權詳見 [src/README.md](./src/README.md)
 - 建置環境：Linux、JDK 17+、Android SDK Build Tools 35，執行 `bash build.sh`（需自備簽署金鑰）
-- 完整詞庫收錄在原始碼 ZIP；建置前請解壓縮該檔，或執行 `unzip -n Shizi-1.0.0-rc.2-source.zip 'src/assets/*'` 補齊資料
+- 完整詞庫收錄在原始碼 ZIP；建置前請解壓縮該檔，或執行 `unzip -n Shizi-1.0.0-rc.3-source.zip 'src/assets/*'` 補齊資料
 
 ### 資料來源
 

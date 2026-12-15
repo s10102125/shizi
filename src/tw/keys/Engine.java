@@ -35,6 +35,16 @@ public class Engine {
  int index=0;
  String right="",suffix="";
  String left(){return before+(choices.isEmpty()?"":choices.get(index))+tail;}
+ boolean phoneticPreview(){
+  return !pending.isEmpty()&&prefix.contains(pending)&&!tail.equals(pending);
+ }
+ boolean quiet(){
+  return !choices.isEmpty()&&pending.isEmpty()&&right.isEmpty();
+ }
+ String editorText(){
+  if(!phoneticPreview())return display();
+  return before+(choices.isEmpty()?"":choices.get(index))+suffix;
+ }
  String display(){return left()+suffix;}
  void move(boolean back,Map<String,?> prefs){
   String all=raw+right;int at=raw.length();

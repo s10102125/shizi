@@ -257,7 +257,7 @@ public class Ime extends InputMethodService {
  void place(){
   if(lookup!=null){locateLookup();return;}
   if(menu!=null){locateMenu();return;}
-  if(layer==null||card==null||!layer.isAttachedToWindow()||point==null||!floating||e==null||
+  if(layer==null||card==null||!layer.isAttachedToWindow()||point==null||!floating||e==null||e.quiet()||
      (e.raw.isEmpty()&&e.right.isEmpty())){hideCard();return;}
   int[] loc=new int[2];layer.getLocationOnScreen(loc);
   int width=layer.getWidth(),height=layer.getHeight();
@@ -306,7 +306,8 @@ public class Ime extends InputMethodService {
   layer.addView(card,new android.widget.FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.LEFT));
   return layer;
  }
- void reset(){closeMenu();removeLookup();ctrlDown=lastCtrl=0;stopTracking();hideCard();if(e!=null){e.right=e.suffix="";e.parse("",Collections.emptyMap());}setCandidatesViewShown(false);}
+ boolean composing;
+ void reset(){composing=false;closeMenu();removeLookup();ctrlDown=lastCtrl=0;stopTracking();hideCard();if(e!=null){e.right=e.suffix="";e.parse("",Collections.emptyMap());}setCandidatesViewShown(false);}
  public void onStartInput(EditorInfo info,boolean restarting){
   super.onStartInput(info,restarting);shift=false;used.clear();reset();
   route.update();
@@ -316,11 +317,17 @@ public class Ime extends InputMethodService {
  }
  public void onFinishInput(){point=null;reset();super.onFinishInput();}
  void paint(){
-  android.text.SpannableString text=new android.text.SpannableString(e.display());
+  android.text.SpannableString text=new android.text.SpannableString(e.editorText());
   if(text.length()>0)text.setSpan(new android.text.style.UnderlineSpan(),0,text.length(),33);
   InputConnection ic=getCurrentInputConnection();
   if(ic==null){reset();return;}
-  ic.setComposingText(text,1);
+  if(text.length()>0||composing)ic.setComposingText(text,1);
+  composing=text.length()>0;
+  if(e.quiet()){
+   stopTracking();hideCard();
+   if(bar!=null)bar.setVisibility(View.INVISIBLE);
+   setCandidatesViewShown(false);return;
+  }
   if(e.raw.isEmpty()&&e.right.isEmpty()){reset();return;}
   setCandidatesViewShown(true);
   if(bar!=null){
@@ -348,7 +355,10 @@ public class Ime extends InputMethodService {
  void parse(String s){closeMenu();e.parse(s,favorites);paint();}
  void finish(){
   InputConnection connection=getCurrentInputConnection();
-  if(e!=null&&(!e.raw.isEmpty()||!e.right.isEmpty())&&connection!=null)connection.finishComposingText();
+  if(e!=null&&(!e.raw.isEmpty()||!e.right.isEmpty())&&connection!=null){
+   if(e.phoneticPreview())connection.commitText(e.display(),1);
+   else connection.finishComposingText();
+  }
   reset();
  }
  void choose(){
@@ -425,7 +435,7 @@ public class Ime extends InputMethodService {
     String rest=e.right.substring(len);
     e.suffix="";e.parse(rest,favorites);e.suffix=e.left();e.right=rest;parse(keep);return true;
    }
-   if(k==111){getCurrentInputConnection().setComposingText("",1);reset();return true;}
+   if(k==111){if(composing)getCurrentInputConnection().setComposingText("",1);reset();return true;}
    if(k==67){if(r.isEmpty())return true;parse(r.substring(0,r.length()-1));return true;}
    if(k==66){finish();return true;}
    if(k==KeyEvent.KEYCODE_DPAD_DOWN&&n>0){menu=new DeskMenu(DeskMenu.Mode.PICK,e.choices,e.index);displayMenu();return true;}

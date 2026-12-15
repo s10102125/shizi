@@ -61,12 +61,19 @@ final class Strip extends TextView {
   int at=s.length();s.append(k).append(v);s.setSpan(new Part(k,v,style),at,s.length(),33);
  }
  void render(Engine e,boolean picking){
+  if(!picking&&e.phoneticPreview()){
+   setPadding(dp(13),dp(8),dp(13),dp(8));
+   setText(e.tail);return;
+  }
+  setPadding(dp(7),dp(6),dp(7),dp(6));
   SpannableStringBuilder s=new SpannableStringBuilder();
   if(!e.right.isEmpty())s.append(e.left()).append("│").append(e.suffix).append("\n");
   add(s,"",picking?"選字":"中英",0);
+  if(picking){
   int start=e.index/9*9;
   for(int i=start;i<Math.min(start+9,e.choices.size());i++)
    add(s,Integer.toString(i-start+1),e.choices.get(i),i==e.index?1:2);
+  }
   String hint=e.suggest();
   if(!hint.isEmpty()&&hint.length()<=24)add(s,"→ / Tab",hint,3);
   if(e.choices.isEmpty()&&hint.isEmpty())s.append("  ").append(e.tail);

@@ -6,6 +6,7 @@
 
 | 版本 | 名稱 | 安裝檔 | 原始碼 |
 | --- | --- | --- | --- |
+| 1.0.0-rc.3 | 拾字 | [APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.3.apk) | [ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.3-source.zip) |
 | 1.0.0-rc.2 | 拾字 | [APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.2.apk) | [ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.2-source.zip) |
 | 1.0.0-rc.1 | 拾字 | [APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.1.apk) | [ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-1.0.0-rc.1-source.zip) |
 | 0.9.14 | 拾字 | [APK](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.14.apk) | [ZIP](https://github.com/s10102125/shizi/raw/refs/heads/main/Shizi-0.9.14-source.zip) |

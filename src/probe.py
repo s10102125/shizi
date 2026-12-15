@@ -19,7 +19,7 @@ public class Probe {
   for(Map.Entry<String,?> item:new TreeMap<>(e.book).entrySet()){labels.add(item.getKey());shelfValues.add(item.getValue().toString());}
   menu=new DeskMenu(DeskMenu.Mode.SHELF,labels,0);
  }
- void paint(){}
+ boolean composing; void paint(){}
  void parse(String s){closeMenu();e.parse(s,prefs);}
  void finish(){done+=e.display();reset();}
  void choose(){prefs.put(e.key,e.choices.get(e.index));finish();}
@@ -83,6 +83,10 @@ public class Probe {
  test("Python3su3cl3↵","Python3你好");test("Java17su3↵","Java17你");
  test("Python3.12su3↵","Python3.12你");test("su3Java17cl3↵","你Java17好");
  test("su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3su3cl3↵","你好你好你好你好你好你好你好你好你好你好你好你好你好");
+ prefs.clear();
+ test("e04↵","幹");test("e04↓2","淦");prefs.clear();
+ test("e04↓⎋↵","幹");test("e04⌫4↵","幹");test("e0⌫⎋","");
+ test("su3cl3↵","你好");test("e0 ↵","乾");
  System.out.println(count+" cases "+bad+" failed");
  if(bad>0)throw new AssertionError();
  }
