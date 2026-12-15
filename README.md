@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="./shizi.svg" width="96" alt="拾字輸入法 Logo">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./shizi-dark.svg">
+  <img src="./shizi.svg" width="96" alt="拾字輸入法 Logo">
+</picture>
 
 # 拾字 Shizi
 

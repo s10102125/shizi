@@ -1,0 +1,5 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/shizi_base"/>
+    <foreground android:drawable="@drawable/shizi_foreground"/>
+    <monochrome android:drawable="@drawable/shizi_foreground"/>
+</adaptive-icon>

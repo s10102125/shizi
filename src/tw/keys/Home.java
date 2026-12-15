@@ -139,7 +139,7 @@ public class Home extends Activity{
   side.setBackground(new Glass(this,wide?31:24,1));side.setElevation(dp(3));pad(side,wide?14:7,wide?22:7);
   LinearLayout brand=put(side,box(false),-1,-2,0,0);
   ImageView logo=put(brand,new ImageView(this),wide?44:32,wide?44:32,9,0);
-  logo.setImageResource(getResources().getIdentifier("mark","drawable",getPackageName()));
+  logo.setImageResource(getResources().getIdentifier(night?"mark_dark":"mark","drawable",getPackageName()));
   LinearLayout wordmark=put(brand,box(true),0,-2,10,1);
   TextView brandName=title(wordmark,"拾字",wide?23:19,0);brandName.setLetterSpacing(.16f);
   if(wide){
